@@ -8,7 +8,8 @@ reasoning, the limitations, and a corrections register against the previous run.
 
 | Run | Anchor | Methods | Affected set | DRC anchor (cases / deaths) |
 |---|---|---|---|---|
-| **2026-09-22** | 2026-09-20 | [methods/2026-09-22.md](methods/2026-09-22.md) | DRC only | 7,727 / 3,730 ⏳ |
+| **2026-09-30** | 2026-09-27 | [../../reasoning/2026-09-30_all-forecast-full.md](../../reasoning/2026-09-30_all-forecast-full.md) · code [../../reasoning/code/forecast_2026-09-30.py](../../reasoning/code/forecast_2026-09-30.py) | DRC only | 8,116 / 3,924 ✔ (no imputed day; wk39 = 383 / 192) |
+| 2026-09-22 | 2026-09-20 | [methods/2026-09-22.md](methods/2026-09-22.md) | DRC only | 7,727 / 3,730 ⏳ |
 | 2026-09-15 | 2026-09-13 | [methods/2026-09-15.md](methods/2026-09-15.md) | DRC only ✦ | ~~7,274 / 3,520~~ → **7,258 / 3,510** ⌛ |
 | 2026-09-08 | 2026-09-06 | [methods/2026-09-08.md](methods/2026-09-08.md) | DRC only | 6,686 / 3,226 ✔✔ |
 | 2026-09-01 | 2026-08-30 | [methods/2026-09-01.md](methods/2026-09-01.md) | **DRC only** ★ | 6,100 / 2,950 ✔ |
@@ -17,6 +18,11 @@ reasoning, the limitations, and a corrections register against the previous run.
 | 2026-08-11 | 2026-08-09 | [methods/2026-08-11.md](methods/2026-08-11.md) | DRC + Uganda | 4,337 / 2,002 † |
 | 2026-08-04 | 2026-08-02 | [methods/2026-08-04.md](methods/2026-08-04.md) | DRC + Uganda | 3,802 / 1,707 |
 | 2026-07-28 | 2026-07-26 | [methods/2026-07-28.md](methods/2026-07-28.md) | DRC + Uganda | 3,200 / 1,405 ⚠ |
+
+✔ **The 2026-09-30 run uses a new layout**: 19-quantile CSVs (`lo90…lo10, median, hi10…hi90`), `country = DRC`, and a
+single simulation script under `reasoning/code/` that produces all five deliverables; its methods document lives at
+`reasoning/2026-09-30_all-forecast-full.md`. The 2026-09-22 imputed Sunday resolved to 61 / 33 (true 20 Sep anchor
+**7,733 / 3,732**, week 38 **475 / 222**), a small undershoot; that run's +1 scored 0.842 (cases) / 0.881 (deaths).
 
 ⏳ **The 2026-09-22 anchor carries one imputed day**, and for the same reason as last week: INSP SitRep
 N-0129 (Sunday 20 Sep) does not exist — verified via the WordPress media API and 404-probes of the filename
