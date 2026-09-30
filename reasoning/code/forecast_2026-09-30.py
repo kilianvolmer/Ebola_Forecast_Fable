@@ -51,6 +51,7 @@ QPROBS = [(100 - q) / 200 for q in QLEVELS] + [0.5] + [(100 + q) / 200 for q in 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "forecasts", "all")
+RUN_SUFFIX = ""                               # "_v2", "_v3", ... on a re-run
 STAMP = FORECAST_DATE.isoformat()
 SEED = 20260930
 N_PATHS = 40000
@@ -58,18 +59,52 @@ N_PATHS = 40000
 # =============================================================================
 # 1. DATA  (all reported confirmed counts; sources in the reasoning file)
 # =============================================================================
-# Daily cumulative confirmed cases / deaths, INSP SitReps (report-date basis).
-# Filled from research_insp.md.  Format: date -> (cum_cases, cum_deaths, source)
-DAILY = {}   # populated below from DAILY_ROWS
-
+# Daily cumulative confirmed cases / deaths, INSP SitReps (report-date basis),
+# keyed on the PDF's own "Date de rapportage".  Sources: INSP SitReps
+# N-0109..N-0136 (URLs in the reasoning file); 7 Sep-26 Sep values are also
+# carried identically by the epiforecasts BVDOutbreakSize observations file
+# (data cut 26 Sep, published 29 Sep) and 20 Sep by WHO AFRO SitRep 19
+# (7,733 / 3,732), 23 Sep by WHO DON 618 (7,890 / 3,799).
 DAILY_ROWS = [
-    # date, cum cases, cum deaths, SitRep
+    # date,        cum cases, cum deaths, SitRep
+    ("2026-08-30", 6100, 2950, "N-0108"),
+    ("2026-08-31", 6186, 3007, "N-0109"),
+    ("2026-09-01", 6250, 3039, "N-0110"),
+    ("2026-09-02", 6342, 3072, "N-0111"),
+    ("2026-09-03", 6436, 3095, "N-0112"),
+    ("2026-09-04", 6522, 3134, "N-0113"),
+    ("2026-09-05", 6604, 3175, "N-0114"),
+    ("2026-09-06", 6686, 3226, "N-0115"),
+    ("2026-09-07", 6757, 3267, "N-0116"),
+    ("2026-09-08", 6843, 3310, "N-0117"),
+    ("2026-09-09", 6942, 3349, "N-0118"),
+    ("2026-09-10", 7022, 3398, "N-0119"),
+    ("2026-09-11", 7113, 3437, "N-0120"),
+    ("2026-09-12", 7200, 3475, "N-0121"),
+    ("2026-09-13", 7258, 3510, "N-0122"),
+    ("2026-09-14", 7345, 3545, "N-0123"),
+    ("2026-09-15", 7404, 3577, "N-0124"),
+    ("2026-09-16", 7475, 3605, "N-0125"),
+    ("2026-09-17", 7541, 3639, "N-0126"),
+    ("2026-09-18", 7614, 3676, "N-0127"),
+    ("2026-09-19", 7672, 3699, "N-0128"),
+    ("2026-09-20", 7733, 3732, "N-0129"),
+    ("2026-09-21", 7773, 3759, "N-0130"),
+    ("2026-09-22", 7820, 3779, "N-0131"),
+    ("2026-09-23", 7890, 3799, "N-0132"),
+    ("2026-09-24", 7946, 3833, "N-0133"),
+    ("2026-09-25", 7989, 3852, "N-0134"),
+    ("2026-09-26", 8067, 3901, "N-0135"),
+    # ("2026-09-27", ANCHOR — filled from N-0136),
 ]
+DAILY = {dt.date.fromisoformat(d): (c, m, s) for d, c, m, s in DAILY_ROWS}
 
-# Weekly-new confirmed (Sunday-ending weeks), de-contaminated series from the
-# previous runs' corrections register, then extended with this run's data.
+# Weekly-new confirmed (Sunday-ending weeks).  Weeks to 13 Sep are the
+# de-contaminated series carried by the previous runs' corrections register
+# (raw values differ where WHO reconciliation batches or silent retrospective
+# additions were stripped: wk30 raw 839/470, wk32 deaths raw 304, wk33 deaths
+# raw 367).  Weeks 38-39 are computed from DAILY.
 WEEKLY_HIST = {
-    # week_ending: (new_cases, new_deaths)
     dt.date(2026, 7, 26): (567, 296),
     dt.date(2026, 8, 2): (540, 257),
     dt.date(2026, 8, 9): (579, 289),
@@ -78,19 +113,45 @@ WEEKLY_HIST = {
     dt.date(2026, 8, 30): (516, 270),
     dt.date(2026, 9, 6): (586, 276),
     dt.date(2026, 9, 13): (572, 284),
-    dt.date(2026, 9, 20): (None, None),   # filled from DAILY once 20 Sep is known
-    dt.date(2026, 9, 27): (None, None),
 }
 
-# Observed days INSIDE the +1 window (28, 29 Sep), if published by the cutoff.
-# They are conditioned on: the +1 week = observed days + simulated remainder.
-OBSERVED_IN_WINDOW = []   # list of (date, new_cases, new_deaths)
+# Observed days INSIDE the +1 window (Mon 28 / Tue 29 Sep) if INSP had
+# published them by the forecast date.  (date, new cases, new deaths)
+OBSERVED_IN_WINDOW = []
 
-# Day-of-week profile of reported counts (share of the week's count by weekday,
-# Mon..Sun), measured over fully observed weeks; used only to split partially
-# observed weeks.  Filled after data.
-DOW_SHARE_CASES = None
-DOW_SHARE_DEATHS = None
+# Day-of-week share of the week's reported count (Mon..Sun), measured over the
+# five fully observed weeks 34-38 from DAILY (see reasoning file §2.3).
+DOW_SHARE_CASES = [0.133, 0.147, 0.157, 0.136, 0.159, 0.147, 0.120]
+DOW_SHARE_DEATHS = [0.151, 0.149, 0.139, 0.123, 0.148, 0.145, 0.145]
+
+# Provincial cumulative confirmed cases / deaths at 26 Sep (INSP N-0135 via
+# the epiforecasts observations file; ECDC live page 28 Sep carries the same
+# table) and provincial weekly-new cases for weeks 35..38 + the six days of
+# week 39 to 26 Sep.  Used for the border-relevance shares in Spillover.
+PROVINCE_CUM_26SEP = {
+    "Ituri": (6155, 2834), "Nord-Kivu": (1523, 906), "Haut-Uele": (331, 139),
+    "Tshopo": (43, 16), "Bas-Uele": (10, 4), "Sud-Kivu": (3, 1), "Sud-Ubangi": (2, 1),
+}
+PROVINCE_WEEKLY_CASES = {           # wk35, wk36, wk37, wk38, wk39 (Mon-Sat only)
+    "Ituri": [349, 294, 288, 208], "Nord-Kivu": [203, 242, 144, 98],
+    "Haut-Uele": [31, 28, 30, 20], "Tshopo": [3, 6, 11, 4], "Bas-Uele": [0, 1, 2, 3],
+    "Sud-Kivu": [0, 0, 0, 0], "Sud-Ubangi": [0, 1, 0, 1],
+}
+# Which provinces' incidence fronts which neighbour (weights sum to the share of
+# national incidence deemed border-relevant; Ituri is split between the Uganda
+# front (Lake Albert / Mahagi-Aru axis, ~all of Ituri's mobility eastward) and
+# the South Sudan front (Aru/Ariwara, small)).
+BORDER_PROVINCES = {
+    "Uganda":                   {"Ituri": 0.60, "Nord-Kivu": 0.80, "Haut-Uele": 0.15},
+    "South Sudan":              {"Ituri": 0.10, "Haut-Uele": 0.70, "Bas-Uele": 0.20},
+    "Central African Republic": {"Bas-Uele": 0.60, "Haut-Uele": 0.10, "Sud-Ubangi": 0.50, "Tshopo": 0.05},
+    "Rwanda":                   {"Nord-Kivu": 0.35, "Sud-Kivu": 0.50},
+    "Republic of the Congo":    {"Sud-Ubangi": 0.50, "Tshopo": 0.10},
+    "Burundi":                  {"Sud-Kivu": 0.50, "Nord-Kivu": 0.05},
+    "Tanzania":                 {"Sud-Kivu": 0.20, "Nord-Kivu": 0.05, "Ituri": 0.02},
+    "Zambia":                   {"Ituri": 0.02, "Nord-Kivu": 0.03, "Tshopo": 0.05},
+    "Angola":                   {"Ituri": 0.02, "Nord-Kivu": 0.02, "Tshopo": 0.05},
+}
 
 # =============================================================================
 # 2. PARAMS — every judgment call, named
@@ -99,7 +160,7 @@ P = dict(
     # ---- Numbers: weekly log-growth random walk with mean reversion ----------
     # Current weekly level (reported cases/week) is estimated from the last two
     # weeks with weights LEVEL_WEIGHTS (most recent first).
-    LEVEL_WEIGHTS=(0.65, 0.35),
+    LEVEL_WEIGHTS=(1.0,),        # 'now' = the latest fully observed week
     # Prior on the current weekly log-growth rate g0: centred on a shrunk
     # estimate of the recent trend (SHRINK_TREND × observed 2-week log-slope)
     # with sd G0_SD.  Shrinkage reflects the series' track record: the no-change
@@ -109,8 +170,8 @@ P = dict(
     # Weekly innovation sd of the growth rate (random walk) and mean reversion
     # of g toward G_LONGRUN with coefficient PHI per week.
     G_INNOV_SD=0.09,
-    PHI=0.75,
-    G_LONGRUN=-0.03,
+    PHI=0.70,
+    G_LONGRUN=-0.02,
     # Negative-binomial overdispersion of weekly counts around the path mean
     # (size parameter; observed CV of weekly-new around a smooth level ~0.07,
     # which for lambda~500 is size ~ 1/(0.07^2 - 1/500) ~ 340; we use a smaller
@@ -133,7 +194,8 @@ P = dict(
     # Regime classification thresholds on log(new_+k / current level).
     TP_PLATEAU_BAND=0.10,        # |log ratio| <= band  -> "near-zero net change"
     TP_CURRENT_REGIME=None,      # 'decline' | 'plateau' | 'growth', set from data
-    TP_TREND_TOL=0.10,           # tolerance around extrapolated trend (log)
+    TP_TREND_TOL=0.35,           # decline steeper than trend by more than this (log)
+                                 # is a collapse -> peak_decline; otherwise continued
     # ---- Spillover ------------------------------------------------------------
     # Weekly importation hazard for neighbour i on a path:
     #   h_i(k) = BASE_HAZARD_PER_CASE * EXPOSURE_i * (border-relevant weekly
@@ -147,8 +209,8 @@ P = dict(
     SPILL_OBS_CASES=7000.0,
     # Relative exposure per neighbour (Uganda = 1 by definition of the base rate).
     SPILL_EXPOSURE={
-        "Uganda": 1.00, "South Sudan": 0.22, "Central African Republic": 0.14,
-        "Rwanda": 0.16, "Republic of the Congo": 0.10, "Burundi": 0.09,
+        "Uganda": 1.00, "South Sudan": 0.30, "Central African Republic": 0.16,
+        "Rwanda": 0.18, "Republic of the Congo": 0.12, "Burundi": 0.10,
         "Tanzania": 0.06, "Zambia": 0.04, "Angola": 0.04,
     },
     # Control/preparedness multiplier (<1 reduces detected importation hazard
@@ -209,7 +271,7 @@ def quantiles(x, integer=False):
 
 
 def write_csv(sub, header, rows):
-    path = os.path.join(OUT, sub, f"{STAMP}_full.csv")
+    path = os.path.join(OUT, sub, f"{STAMP}{RUN_SUFFIX}_full.csv")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
@@ -347,8 +409,8 @@ def classify_paths(new, current_level, trend_g):
             reacc = rk > band
             plat = np.abs(rk) <= band
             down = rk < -band
-            cont = down & (rk >= trend - tol)                   # decline as expected (or gentler)
-            peak = down & (rk < trend - tol)                    # much steeper than trend
+            cont = down & (rk >= trend - tol)                   # decline persists (gentler or as expected)
+            peak = down & (rk < trend - tol)                    # collapse far steeper than trend
         elif regime == "growth":
             trend = trend_g * (k + 1)
             peak = rk < -band
@@ -398,41 +460,51 @@ def emit_turning_points(S, D):
 # 6. SPILLOVER — hazard driven by the simulated DRC trajectory
 # =============================================================================
 def simulate_spread(rng, S, D):
+    """Per-neighbour weekly importation hazard on every simulated DRC path.
+
+    h_i(k) = H_i,now * I_i(k) / I_i(now)
+      H_i,now = BASE_PER_CASE * LEVEL_CASES_NOW * EXPOSURE_i * CONTROL_i
+                (the current weekly hazard; Uganda has EXPOSURE 1 by
+                 construction of the base rate, which is a Uganda export rate)
+      I_i(k)  = border-relevant DRC weekly incidence for neighbour i on the
+                path = national weekly cases(k) * border_share_i(k) where the
+                provincial mix is held at its current value, so
+                I_i(k)/I_i(now) = new_cases(k) / level_now.
+    P(import by +k) = 1 - exp(-sum_{j<=k} h_i(j)); ANY_NEIGHBOUR is computed
+    on each path (neighbours conditionally independent given the DRC path)
+    and then averaged, so the shared DRC trajectory induces the dependence.
+    """
     n = N_PATHS
-    # posterior mean exports per DRC case (Gamma-Poisson)
     base = (P["SPILL_PRIOR_EVENTS"] + P["SPILL_OBS_EVENTS"]) / \
            (P["SPILL_PRIOR_CASES"] + P["SPILL_OBS_CASES"])
-    # per-path relevant weekly incidence: national weekly cases times the share
-    # of incidence in the provinces fronting that neighbour's border
     new_c = S["new_c"]                                           # [n,4]
-    imported = {}
-    local = {}
+    ratio = new_c / D["level_cases"]                             # trajectory factor
+    imported, local = {}, {}
     lag = P["SPILL_LOCAL_LAG_WEEKS"]
     for nb in NEIGHBOURS:
-        share = D["border_share"][nb]                            # share of cases relevant
-        haz = base * P["SPILL_EXPOSURE"][nb] * P["SPILL_CONTROL"][nb] * share * new_c
-        # cumulative hazard by +k
+        H_now = base * D["level_cases"] * P["SPILL_EXPOSURE"][nb] * P["SPILL_CONTROL"][nb]
+        haz = H_now * ratio
         H = np.cumsum(haz, axis=1)
-        p_imp = 1.0 - np.exp(-H)                                 # [n,4] per path
-        # local transmission: needs an importation by week k-lag, then onward
-        # detection with prob ONWARD_P; for lag=1 the importation must be by +k-1
+        p_imp = 1.0 - np.exp(-H)
         p_loc = np.zeros_like(p_imp)
         for k in range(4):
             j = k - lag
             if j >= 0:
                 p_loc[:, k] = p_imp[:, j] * P["SPILL_ONWARD_P"][nb]
-            # plus a small same-week component: import early in week k with
-            # onward case confirmed before the week ends (weight SAME_WEEK_W)
-            if k - lag + 1 >= 0 and k - lag + 1 <= k:
-                inc = p_imp[:, k - lag + 1] - (p_imp[:, k - lag] if k - lag >= 0 else 0.0)
+            # importation during week k-lag+1 itself with an onward confirmed
+            # case before the horizon (partial credit D["same_week_w"])
+            jj = k - lag + 1
+            if 0 <= jj <= k:
+                inc = p_imp[:, jj] - (p_imp[:, jj - 1] if jj >= 1 else 0.0)
                 p_loc[:, k] += inc * P["SPILL_ONWARD_P"][nb] * D["same_week_w"]
         imported[nb] = p_imp
         local[nb] = np.minimum(p_loc, p_imp)
-    # ANY_NEIGHBOUR per path (conditionally independent given the DRC path)
     any_imp = 1.0 - np.prod([1.0 - imported[nb] for nb in NEIGHBOURS], axis=0)
     any_loc = 1.0 - np.prod([1.0 - local[nb] for nb in NEIGHBOURS], axis=0)
     res = {nb: (imported[nb].mean(axis=0), local[nb].mean(axis=0)) for nb in NEIGHBOURS}
     res["ANY_NEIGHBOUR"] = (any_imp.mean(axis=0), any_loc.mean(axis=0))
+    res["_H_now"] = {nb: base * D["level_cases"] * P["SPILL_EXPOSURE"][nb] * P["SPILL_CONTROL"][nb]
+                     for nb in NEIGHBOURS}
     return res, base
 
 
@@ -440,10 +512,27 @@ def emit_spread(SP):
     header = ["forecast_date", "anchor_date", "days_from_anchor", "source_countries",
               "neighbour_country", "event", "horizon", "horizon_date", "probability"]
     rows = []
-    for nb in NEIGHBOURS + ["ANY_NEIGHBOUR"]:
+    rounded = {}
+    for nb in NEIGHBOURS:
         imp, loc = SP[nb]
-        imp = np.maximum.accumulate(imp)
-        loc = np.minimum(np.maximum.accumulate(loc), imp)
+        imp = np.round(np.maximum.accumulate(imp), 3)
+        loc = np.round(np.minimum(np.maximum.accumulate(loc), imp), 3)
+        rounded[nb] = (imp, loc)
+    # ANY_NEIGHBOUR: path-averaged value, then held inside the bounds implied by
+    # the ROUNDED per-neighbour values (max_i p_i <= ANY <= min(1, sum_i p_i))
+    any_imp, any_loc = SP["ANY_NEIGHBOUR"]
+    any_r = []
+    for idx, arr in ((0, any_imp), (1, any_loc)):
+        a = np.round(np.maximum.accumulate(arr), 3)
+        lo = np.max([rounded[nb][idx] for nb in NEIGHBOURS], axis=0)
+        hi = np.minimum(1.0, np.sum([rounded[nb][idx] for nb in NEIGHBOURS], axis=0))
+        a = np.clip(a, lo, hi)
+        a = np.maximum.accumulate(a)
+        any_r.append(a)
+    any_r[1] = np.minimum(any_r[1], any_r[0])
+    rounded["ANY_NEIGHBOUR"] = tuple(any_r)
+    for nb in NEIGHBOURS + ["ANY_NEIGHBOUR"]:
+        imp, loc = rounded[nb]
         for event, ser in (("imported_case", imp), ("local_transmission", loc)):
             for k in HORIZONS:
                 rows.append([STAMP, ANCHOR_DATE.isoformat(), dfa(k), SOURCE_COUNTRIES, nb, event,
@@ -651,3 +740,111 @@ def selfcheck(paths, D):
         if any(r[0] != STAMP or r[1] != ANCHOR_DATE.isoformat() for r in rows): fail(f"frame {p}")
     print("SELF-CHECK", "PASSED" if ok else "FAILED")
     return ok
+
+
+# =============================================================================
+# 10. CONFIGURE — derive data-driven inputs from DATA + PARAMS
+# =============================================================================
+def weekly_from_daily(end):
+    start = end - dt.timedelta(days=7)
+    return (DAILY[end][0] - DAILY[start][0], DAILY[end][1] - DAILY[start][1])
+
+
+def configure():
+    D = {}
+    weeks = dict(WEEKLY_HIST)
+    for end in (dt.date(2026, 9, 20), dt.date(2026, 9, 27)):
+        weeks[end] = weekly_from_daily(end)
+    D["weekly"] = weeks
+    ends = sorted(weeks)
+    wc = np.array([weeks[e][0] for e in ends], float)
+    wd = np.array([weeks[e][1] for e in ends], float)
+    D["anchor_cases"], D["anchor_deaths"] = DAILY[ANCHOR_DATE][0], DAILY[ANCHOR_DATE][1]
+    D["last_week_cases"] = wc[-1]
+
+    # current level: weighted recent weeks (most recent first)
+    w = np.array(P["LEVEL_WEIGHTS"])
+    D["level_cases"] = float((w * wc[-1:-1 - len(w):-1]).sum() / w.sum())
+    D["level_deaths"] = float((w * wd[-1:-1 - len(w):-1]).sum() / w.sum())
+    # observed two-week log slope (per week), shrunk
+    slope_c = 0.5 * math.log(wc[-1] / wc[-3])
+    slope_d = 0.5 * math.log(wd[-1] / wd[-3])
+    D["obs_slope_cases"], D["obs_slope_deaths"] = slope_c, slope_d
+    D["g0_mean"] = P["SHRINK_TREND"] * slope_c
+    # trend used for the turning-point classifier: the expected weekly
+    # log-growth of the central path (mean of g over horizons)
+    # (computed after simulation from the paths; placeholder here)
+    D["trend_g_cases"] = None
+    D["trend_g_deaths"] = None
+
+    # death-to-case ratio: recent 4-week mean of deaths / (mixed cases)
+    mix = (1 - P["DCR_LAG_WEIGHT"]) * wc[-4:] + P["DCR_LAG_WEIGHT"] * wc[-5:-1]
+    P["DCR_MEAN"] = float(wd[-4:].sum() / mix.sum())
+    D["dcr_recent"] = list(np.round(wd[-4:] / mix, 3))
+
+    # partial +1 week
+    if OBSERVED_IN_WINDOW:
+        nobs = len(OBSERVED_IN_WINDOW)
+        D["obs_in_window_cases"] = float(sum(r[1] for r in OBSERVED_IN_WINDOW))
+        D["obs_in_window_deaths"] = float(sum(r[2] for r in OBSERVED_IN_WINDOW))
+        D["remaining_share_cases"] = float(sum(DOW_SHARE_CASES[nobs:]))
+        D["remaining_share_deaths"] = float(sum(DOW_SHARE_DEATHS[nobs:]))
+    else:
+        D["obs_in_window_cases"] = D["obs_in_window_deaths"] = None
+        D["remaining_share_cases"] = D["remaining_share_deaths"] = 1.0
+
+    # border-relevance shares from the last two weeks' provincial incidence
+    prov_recent = {p: v[-2] + v[-1] for p, v in PROVINCE_WEEKLY_CASES.items()}
+    tot = sum(prov_recent.values())
+    D["province_share"] = {p: v / tot for p, v in prov_recent.items()}
+    D["border_share"] = {nb: sum(wt * D["province_share"][p] for p, wt in fr.items())
+                         for nb, fr in BORDER_PROVINCES.items()}
+    D["same_week_w"] = 0.35   # share of a within-week importation that can yield a
+                              # confirmed onward case before the same week ends
+    return D
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    rng = np.random.default_rng(SEED)
+    D = configure()
+    print(f"anchor {ANCHOR_DATE}: {D['anchor_cases']} / {D['anchor_deaths']}")
+    print("weekly:", {k.isoformat(): v for k, v in D['weekly'].items()})
+    print(f"level cases {D['level_cases']:.1f}, deaths {D['level_deaths']:.1f}; "
+          f"obs slope {D['obs_slope_cases']:+.3f}/{D['obs_slope_deaths']:+.3f}; g0_mean {D['g0_mean']:+.3f}; "
+          f"DCR_MEAN {P['DCR_MEAN']:.3f} (recent {D['dcr_recent']})")
+    print("border shares:", {k: round(v, 3) for k, v in D["border_share"].items()})
+
+    S = simulate_numbers(rng, D)
+    # trend for the classifier = median weekly log-growth of the simulated paths
+    D["trend_g_cases"] = float(np.median(S["g"]))
+    D["trend_g_deaths"] = float(np.median(S["g"]))
+    print(f"median path growth g = {D['trend_g_cases']:+.3f}/week; regime = {P['TP_CURRENT_REGIME']}")
+    for k in range(4):
+        print(f"  +{k+1} new cases q05/50/95:", np.round(np.quantile(S['new_c'][:, k], [.05, .5, .95])),
+              " deaths:", np.round(np.quantile(S['new_d'][:, k], [.05, .5, .95])))
+
+    paths = {}
+    paths["numbers"], _ = emit_numbers(S, D)
+    paths["turning_points"], _, tp = emit_turning_points(S, D)
+    SP, base = simulate_spread(rng, S, D)
+    print(f"spillover base hazard per DRC case: {base:.2e}")
+    paths["spread"], _ = emit_spread(SP)
+    paths["underreporting"], _, ur = emit_underreporting(rng)
+    paths["future_underreporting"], _, lr = emit_late(rng)
+
+    # reconciliation printout: implied share of cohort's true cases reported by +k
+    for metric in ("cases", "deaths"):
+        rr_med = float(np.median(ur[metric][0]))
+        still_med = np.median(lr[metric][0], axis=0)
+        print(f"{metric}: reporting_rate median {rr_med:.3f}; implied true-cohort share reported by +k:",
+              [round(rr_med * (1 - still_med[k]), 3) for k in range(1, 5)])
+    if a.check:
+        ok = selfcheck(paths, D)
+        sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
