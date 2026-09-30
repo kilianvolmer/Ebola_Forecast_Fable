@@ -95,7 +95,7 @@ DAILY_ROWS = [
     ("2026-09-24", 7946, 3833, "N-0133"),
     ("2026-09-25", 7989, 3852, "N-0134"),
     ("2026-09-26", 8067, 3901, "N-0135"),
-    # ("2026-09-27", ANCHOR — filled from N-0136),
+    ("2026-09-27", 8116, 3924, "N-0136"),   # ANCHOR (uploaded 2026-09-29T11:58Z)
 ]
 DAILY = {dt.date.fromisoformat(d): (c, m, s) for d, c, m, s in DAILY_ROWS}
 
@@ -124,17 +124,17 @@ OBSERVED_IN_WINDOW = []
 DOW_SHARE_CASES = [0.133, 0.147, 0.157, 0.136, 0.159, 0.147, 0.120]
 DOW_SHARE_DEATHS = [0.151, 0.149, 0.139, 0.123, 0.148, 0.145, 0.145]
 
-# Provincial cumulative confirmed cases / deaths at 26 Sep (INSP N-0135 via
-# the epiforecasts observations file; ECDC live page 28 Sep carries the same
-# table) and provincial weekly-new cases for weeks 35..38 + the six days of
-# week 39 to 26 Sep.  Used for the border-relevance shares in Spillover.
-PROVINCE_CUM_26SEP = {
-    "Ituri": (6155, 2834), "Nord-Kivu": (1523, 906), "Haut-Uele": (331, 139),
+# Provincial cumulative confirmed cases / deaths at 27 Sep (INSP N-0136; the
+# 26 Sep table is reproduced digit for digit by ECDC's live page of 28 Sep) and
+# provincial weekly-new cases for weeks 36..39 (INSP daily provincial tables).
+# Used for the border-relevance shares in Spillover.
+PROVINCE_CUM_27SEP = {              # INSP N-0136 Tableau 2 (cases, deaths)
+    "Ituri": (6182, 2848), "Nord-Kivu": (1541, 914), "Haut-Uele": (335, 140),
     "Tshopo": (43, 16), "Bas-Uele": (10, 4), "Sud-Kivu": (3, 1), "Sud-Ubangi": (2, 1),
 }
-PROVINCE_WEEKLY_CASES = {           # wk35, wk36, wk37, wk38, wk39 (Mon-Sat only)
-    "Ituri": [349, 294, 288, 208], "Nord-Kivu": [203, 242, 144, 98],
-    "Haut-Uele": [31, 28, 30, 20], "Tshopo": [3, 6, 11, 4], "Bas-Uele": [0, 1, 2, 3],
+PROVINCE_WEEKLY_CASES = {           # wk36, wk37, wk38, wk39 (Sunday-ending, full weeks)
+    "Ituri": [349, 294, 288, 235], "Nord-Kivu": [203, 242, 144, 116],
+    "Haut-Uele": [31, 28, 30, 24], "Tshopo": [3, 6, 11, 4], "Bas-Uele": [0, 1, 2, 3],
     "Sud-Kivu": [0, 0, 0, 0], "Sud-Ubangi": [0, 1, 0, 1],
 }
 # Which provinces' incidence fronts which neighbour (weights sum to the share of
@@ -193,7 +193,8 @@ P = dict(
     # ---- Turning points -------------------------------------------------------
     # Regime classification thresholds on log(new_+k / current level).
     TP_PLATEAU_BAND=0.10,        # |log ratio| <= band  -> "near-zero net change"
-    TP_CURRENT_REGIME=None,      # 'decline' | 'plateau' | 'growth', set from data
+    TP_CURRENT_REGIME="decline", # two consecutive weekly falls (572 -> 475 -> 383),
+                                 # falling positivity, Rt<1 in the published model
     TP_TREND_TOL=0.35,           # decline steeper than trend by more than this (log)
                                  # is a collapse -> peak_decline; otherwise continued
     # ---- Spillover ------------------------------------------------------------
@@ -206,10 +207,11 @@ P = dict(
     SPILL_PRIOR_EVENTS=2.0,
     SPILL_PRIOR_CASES=3470.0,
     SPILL_OBS_EVENTS=0.0,
-    SPILL_OBS_CASES=7000.0,
+    SPILL_OBS_CASES=5800.0,      # DRC confirmed cases 17 Jul - 27 Sep (2,3xx -> 8,116)
+                                 # with zero exports after Uganda's last import (16 Jul)
     # Relative exposure per neighbour (Uganda = 1 by definition of the base rate).
     SPILL_EXPOSURE={
-        "Uganda": 1.00, "South Sudan": 0.30, "Central African Republic": 0.16,
+        "Uganda": 1.00, "South Sudan": 0.25, "Central African Republic": 0.16,
         "Rwanda": 0.18, "Republic of the Congo": 0.12, "Burundi": 0.10,
         "Tanzania": 0.06, "Zambia": 0.04, "Angola": 0.04,
     },
@@ -217,7 +219,7 @@ P = dict(
     # via reduced travel; >1 for weak screening — but weak screening also
     # reduces DETECTION, so kept near 1).
     SPILL_CONTROL={
-        "Uganda": 0.70, "South Sudan": 1.00, "Central African Republic": 1.00,
+        "Uganda": 0.55, "South Sudan": 1.00, "Central African Republic": 1.00,
         "Rwanda": 0.60, "Republic of the Congo": 1.00, "Burundi": 0.90,
         "Tanzania": 1.00, "Zambia": 1.00, "Angola": 1.00,
     },
@@ -226,7 +228,7 @@ P = dict(
     # reported locally acquired case from week j+1.  ONWARD_P is the per-import
     # probability of >=1 onward confirmed case within the window.
     SPILL_ONWARD_P={
-        "Uganda": 0.40, "South Sudan": 0.45, "Central African Republic": 0.45,
+        "Uganda": 0.35, "South Sudan": 0.45, "Central African Republic": 0.45,
         "Rwanda": 0.25, "Republic of the Congo": 0.40, "Burundi": 0.40,
         "Tanzania": 0.35, "Zambia": 0.35, "Angola": 0.35,
     },
@@ -237,9 +239,37 @@ P = dict(
     # Signals are (median reporting rate, logit sd) pairs, combined by
     # precision weighting on the logit scale, then widened by UR_EXTRA_SD to
     # reflect shared blind spots.
-    UR_SIGNALS_CASES=None,       # filled below
-    UR_SIGNALS_DEATHS=None,
-    UR_EXTRA_SD=0.35,
+    # (name, median reporting rate implied by the signal, logit-scale sd)
+    UR_SIGNALS_CASES=[
+        # epiforecasts joint model, confirmed-pipeline ascertainment p_drc
+        # 30% 0.49-0.60, 90% 0.36-0.78 (data cut 26 Sep, published 29 Sep)
+        ("epiforecasts p_drc", 0.545, 0.50),
+        # epiforecasts onset-triangle "median modelled ascertainment" 30%
+        # 0.34-0.40, 90% 0.24-0.53 (same build)
+        ("epiforecasts onset-triangle ascertainment", 0.37, 0.55),
+        # Chain visibility: Africa CDC 25 Sep ">80% of new cases not on contact
+        # lists", ~30,000 contacts vs >400,000 expected; MMWR 75(35) 15-20% of
+        # new cases were known contacts (target >90%)
+        ("chain visibility (known-contact share)", 0.40, 0.60),
+        # Alert cascade: 72% of validated alerts tested (MMWR 75(35)) x share of
+        # true cases that generate an alert at all (~0.75)
+        ("alert cascade 72% tested", 0.55, 0.50),
+        # CFR coherence: observed confirmed CFR 48.3% vs plausible true CFR
+        # 33-45% (HCW cohort 28%, in-facility 28-35%, epiforecasts structural
+        # CFR 38-60%, historical BDBV 30-50%) given death reporting ~0.8
+        ("CFR coherence", 0.65, 0.50),
+    ],
+    UR_SIGNALS_DEATHS=[
+        # epiforecasts death_ascertainment 30% 0.87-0.91, 90% 0.79-0.95
+        ("epiforecasts death_ascertainment", 0.89, 0.45),
+        # Community-death channel: 60-65% of confirmed deaths are community
+        # deaths; 13-25 of ~90 Ituri death alerts/day unswabbed (SDB after
+        # 86.5% of alerts, WHO AFRO SR19), plus community deaths never alerted
+        ("community-death capture", 0.72, 0.50),
+        # CFR coherence: rr_d = rr_c x observed CFR / true CFR with rr_c~0.5
+        ("CFR coherence", 0.70, 0.60),
+    ],
+    UR_EXTRA_SD=0.35,            # shared blind spots of all surveillance-derived signals
     # ---- Late reporting -------------------------------------------------------
     # Onset -> confirmed-report delay for eventually-reported cases: gamma with
     # uncertain mean (lognormal) and shape; plus a slow "backlog" component.
