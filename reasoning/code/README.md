@@ -17,10 +17,10 @@ run from data and named parameters. Nothing in the CSVs is typed in by hand.
 - **Run** from the repository root:
 
   ```sh
-  python3 reasoning/code/forecast_2026-09-30.py --check
+  python3 reasoning/code/forecast_<forecast_date>.py --check   # e.g. forecast_2026-10-07.py
   ```
 
-  writes `forecasts/all/{numbers,turning_points,spread,underreporting,future_underreporting}/2026-09-30_full.csv`
+  writes `forecasts/all/{numbers,turning_points,spread,underreporting,future_underreporting}/<forecast_date>_full.csv`
   and runs the structural self-checks (row counts, headers, interval ordering, cumulative
   ≥ anchor and monotone, `+1` cumulative = anchor + new, turning-point identities, spillover
   monotonicity / `local ≤ imported` / ANY bounds, underreporting transform coherence,

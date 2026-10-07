@@ -8,7 +8,8 @@ reasoning, the limitations, and a corrections register against the previous run.
 
 | Run | Anchor | Methods | Affected set | DRC anchor (cases / deaths) |
 |---|---|---|---|---|
-| **2026-09-30** | 2026-09-27 | [../../reasoning/2026-09-30_all-forecast-full.md](../../reasoning/2026-09-30_all-forecast-full.md) · code [../../reasoning/code/forecast_2026-09-30.py](../../reasoning/code/forecast_2026-09-30.py) | DRC only | 8,116 / 3,924 ✔ (no imputed day; wk39 = 383 / 192) |
+| **2026-10-07** | 2026-10-04 | [../../reasoning/2026-10-07_all-forecast-full.md](../../reasoning/2026-10-07_all-forecast-full.md) · code [../../reasoning/code/forecast_2026-10-07.py](../../reasoning/code/forecast_2026-10-07.py) | DRC only | 8,603 / 4,148 ✔ (anchor observed; 3 Oct SitRep unpublished, derived by subtraction; wk40 = 487 / 224) |
+| 2026-09-30 | 2026-09-27 | [../../reasoning/2026-09-30_all-forecast-full.md](../../reasoning/2026-09-30_all-forecast-full.md) · code [../../reasoning/code/forecast_2026-09-30.py](../../reasoning/code/forecast_2026-09-30.py) | DRC only | 8,116 / 3,924 ✔ (no imputed day; wk39 = 383 / 192) |
 | 2026-09-22 | 2026-09-20 | [methods/2026-09-22.md](methods/2026-09-22.md) | DRC only | 7,727 / 3,730 ⏳ |
 | 2026-09-15 | 2026-09-13 | [methods/2026-09-15.md](methods/2026-09-15.md) | DRC only ✦ | ~~7,274 / 3,520~~ → **7,258 / 3,510** ⌛ |
 | 2026-09-08 | 2026-09-06 | [methods/2026-09-08.md](methods/2026-09-08.md) | DRC only | 6,686 / 3,226 ✔✔ |
@@ -18,6 +19,14 @@ reasoning, the limitations, and a corrections register against the previous run.
 | 2026-08-11 | 2026-08-09 | [methods/2026-08-11.md](methods/2026-08-11.md) | DRC + Uganda | 4,337 / 2,002 † |
 | 2026-08-04 | 2026-08-02 | [methods/2026-08-04.md](methods/2026-08-04.md) | DRC + Uganda | 3,802 / 1,707 |
 | 2026-07-28 | 2026-07-26 | [methods/2026-07-28.md](methods/2026-07-28.md) | DRC + Uganda | 3,200 / 1,405 ⚠ |
+
+🔴 **The 2026-10-07 run scores the 2026-09-30 forecast as a miss**: week 40 printed **487 / 224** against a +1 median of
+354 / 171 (ratios 1.38 / 1.31; cases outside the 90 % band 268–463, the first 90 % miss of the series); the realised
+regime (`reacceleration`) had been given 0.14 (cases) / 0.11 (deaths). The rebound is Nord-Kivu-led (116 → 188) with a
+Mandima resurgence and a 64th health zone (Alimbongo); the outbreak's first export beyond Uganda (a traveller confirmed
+in Kenya on 6 Oct after transiting Kampala) raises the spillover block. The 2026-10-07 run reads the series as a volatile
+plateau (~456/week), widens the noise parameters to the measured volatility, re-ties the turning-point band to it
+(0.10 → 0.15) and restructures the spillover hazard around destination shares that sum to one.
 
 ✔ **The 2026-09-30 run uses a new layout**: 19-quantile CSVs (`lo90…lo10, median, hi10…hi90`), `country = DRC`, and a
 single simulation script under `reasoning/code/` that produces all five deliverables; its methods document lives at
