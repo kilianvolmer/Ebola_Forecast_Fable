@@ -95,7 +95,16 @@ DAILY_ROWS = [
     ("2026-09-24", 7946, 3833, "N-0133"),
     ("2026-09-25", 7989, 3852, "N-0134"),
     ("2026-09-26", 8067, 3901, "N-0135"),
-    ("2026-09-27", 8116, 3924, "N-0136"),   # ANCHOR (uploaded 2026-09-29T11:58Z)
+    ("2026-09-27", 8116, 3924, "N-0136"),   # previous anchor (uploaded 2026-09-29T11:58Z)
+    ("2026-09-28", 8171, 3954, "N-0137"),   # uploaded 2026-10-01T04:42Z
+    ("2026-09-29", 8224, 3982, "N-0138"),   # uploaded 2026-10-01T04:43Z
+    ("2026-09-30", 8300, 4018, "N-0139"),   # uploaded 2026-10-02T22:30Z
+    ("2026-10-01", 8376, 4042, "N-0140"),   # uploaded 2026-10-02T22:32Z
+    ("2026-10-02", 8442, 4080, "N-0141"),   # uploaded 2026-10-04T09:20Z
+    ("2026-10-03", 8544, 4114, "N-0142*"),  # N-0142 PDF not on insp.cd (404); value = N-0143 cumulative
+                                            # minus N-0143's stated 24h count (59 / 34), and equal to the
+                                            # INSP 3 Oct figures relayed by RT en francais (5 Oct) / CIDRAP (6 Oct)
+    ("2026-10-04", 8603, 4148, "N-0143"),   # ANCHOR (uploaded 2026-10-06T09:23Z)
 ]
 DAILY = {dt.date.fromisoformat(d): (c, m, s) for d, c, m, s in DAILY_ROWS}
 
@@ -113,16 +122,20 @@ WEEKLY_HIST = {
     dt.date(2026, 8, 30): (516, 270),
     dt.date(2026, 9, 6): (586, 276),
     dt.date(2026, 9, 13): (572, 284),
+    dt.date(2026, 9, 20): (475, 222),
+    dt.date(2026, 9, 27): (383, 192),
 }
 
-# Observed days INSIDE the +1 window (Mon 28 / Tue 29 Sep) if INSP had
-# published them by the forecast date.  (date, new cases, new deaths)
+# Observed days INSIDE the +1 window (Mon 5 / Tue 6 Oct) if INSP had
+# published them by the forecast date: N-0144 / N-0145 do not exist on
+# insp.cd at 2026-10-07 (media API newest = N-0143).  (date, cases, deaths)
 OBSERVED_IN_WINDOW = []
 
 # Day-of-week share of the week's reported count (Mon..Sun), measured over the
-# five fully observed weeks 34-38 from DAILY (see reasoning file §2.3).
-DOW_SHARE_CASES = [0.133, 0.147, 0.157, 0.136, 0.159, 0.147, 0.120]
-DOW_SHARE_DEATHS = [0.151, 0.149, 0.139, 0.123, 0.148, 0.145, 0.145]
+# five fully observed weeks 36-40 from DAILY (unused this run: no day of the
+# +1 window is observed, OBSERVED_IN_WINDOW is empty).
+DOW_SHARE_CASES = [0.134, 0.123, 0.164, 0.148, 0.141, 0.165, 0.124]
+DOW_SHARE_DEATHS = [0.157, 0.128, 0.130, 0.139, 0.143, 0.159, 0.146]
 
 # Provincial cumulative confirmed cases / deaths at 27 Sep (INSP N-0136; the
 # 26 Sep table is reproduced digit for digit by ECDC's live page of 28 Sep) and
@@ -783,7 +796,7 @@ def weekly_from_daily(end):
 def configure():
     D = {}
     weeks = dict(WEEKLY_HIST)
-    for end in (dt.date(2026, 9, 20), dt.date(2026, 9, 27)):
+    for end in (dt.date(2026, 10, 4),):
         weeks[end] = weekly_from_daily(end)
     D["weekly"] = weeks
     ends = sorted(weeks)
