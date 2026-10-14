@@ -8,7 +8,8 @@ reasoning, the limitations, and a corrections register against the previous run.
 
 | Run | Anchor | Methods | Affected set | DRC anchor (cases / deaths) |
 |---|---|---|---|---|
-| **2026-10-07** | 2026-10-04 | [../../reasoning/2026-10-07_all-forecast-full.md](../../reasoning/2026-10-07_all-forecast-full.md) · code [../../reasoning/code/forecast_2026-10-07.py](../../reasoning/code/forecast_2026-10-07.py) | DRC only | 8,603 / 4,148 ✔ (anchor observed; 3 Oct SitRep unpublished, derived by subtraction; wk40 = 487 / 224) |
+| **2026-10-14** | 2026-10-11 | [../../reasoning/2026-10-14_all-forecast-full.md](../../reasoning/2026-10-14_all-forecast-full.md) · code [../../reasoning/code/forecast_2026-10-14.py](../../reasoning/code/forecast_2026-10-14.py) | DRC only | 9,066 / 4,381 ◐ (10 Oct observed, N-0149; Sunday 11 Oct = MoH figure of 13 Oct via AP/Reuters, 88 / 45; wk41 = 463 / 233) |
+| 2026-10-07 | 2026-10-04 | [../../reasoning/2026-10-07_all-forecast-full.md](../../reasoning/2026-10-07_all-forecast-full.md) · code [../../reasoning/code/forecast_2026-10-07.py](../../reasoning/code/forecast_2026-10-07.py) | DRC only | 8,603 / 4,148 ✔ (anchor observed; 3 Oct SitRep unpublished, derived by subtraction; wk40 = 487 / 224) |
 | 2026-09-30 | 2026-09-27 | [../../reasoning/2026-09-30_all-forecast-full.md](../../reasoning/2026-09-30_all-forecast-full.md) · code [../../reasoning/code/forecast_2026-09-30.py](../../reasoning/code/forecast_2026-09-30.py) | DRC only | 8,116 / 3,924 ✔ (no imputed day; wk39 = 383 / 192) |
 | 2026-09-22 | 2026-09-20 | [methods/2026-09-22.md](methods/2026-09-22.md) | DRC only | 7,727 / 3,730 ⏳ |
 | 2026-09-15 | 2026-09-13 | [methods/2026-09-15.md](methods/2026-09-15.md) | DRC only ✦ | ~~7,274 / 3,520~~ → **7,258 / 3,510** ⌛ |
@@ -19,6 +20,8 @@ reasoning, the limitations, and a corrections register against the previous run.
 | 2026-08-11 | 2026-08-09 | [methods/2026-08-11.md](methods/2026-08-11.md) | DRC + Uganda | 4,337 / 2,002 † |
 | 2026-08-04 | 2026-08-02 | [methods/2026-08-04.md](methods/2026-08-04.md) | DRC + Uganda | 3,802 / 1,707 |
 | 2026-07-28 | 2026-07-26 | [methods/2026-07-28.md](methods/2026-07-28.md) | DRC + Uganda | 3,200 / 1,405 ⚠ |
+
+◐ **The 2026-10-14 run anchors on a Ministry figure for the unpublished Sunday**: INSP N-0149 (10 Oct) gives 8,978 / 4,336 and N-0150 was not uploaded by the cutoff; the Ministry's 9,066 / 4,381 with "88 new cases" (AP, Reuters, Al Jazeera, 13 Oct) is tied to 11 Oct by 8,978 + 88 = 9,066 and used as the anchor (the day-of-week imputation, 53 / 32, is printed as the alternative). The 2026-10-07 forecast scored inside every 50 % band (+1 cases 452 vs 463, deaths 218 vs 233; continued-plateau call realised). The series is read as a four-week volatile plateau (383–487): flat central path (+1 median 470), growth prior from a four-week least-squares slope, long-run attractor 0; spillover rises on two realised exports (Kenya via Kampala; a confirmed Mutwanga patient who died in Uganda) to Uganda 0.19 → 0.47 and ANY_NEIGHBOUR 0.23 → 0.59.
 
 🔴 **The 2026-10-07 run scores the 2026-09-30 forecast as a miss**: week 40 printed **487 / 224** against a +1 median of
 354 / 171 (ratios 1.38 / 1.31; cases outside the 90 % band 268–463, the first 90 % miss of the series); the realised
