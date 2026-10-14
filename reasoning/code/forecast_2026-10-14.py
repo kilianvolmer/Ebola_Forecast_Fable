@@ -104,7 +104,16 @@ DAILY_ROWS = [
     ("2026-10-03", 8544, 4114, "N-0142*"),  # N-0142 PDF not on insp.cd (404); value = N-0143 cumulative
                                             # minus N-0143's stated 24h count (59 / 34), and equal to the
                                             # INSP 3 Oct figures relayed by RT en francais (5 Oct) / CIDRAP (6 Oct)
-    ("2026-10-04", 8603, 4148, "N-0143"),   # ANCHOR (uploaded 2026-10-06T09:23Z)
+    ("2026-10-04", 8603, 4148, "N-0143"),   # previous anchor (uploaded 2026-10-06T09:23Z)
+    ("2026-10-05", 8665, 4178, "N-0144"),   # uploaded 2026-10-07T11:19Z (file "-2")
+    ("2026-10-06", 8728, 4205, "N-0145"),   # uploaded 2026-10-08T02:31Z
+    ("2026-10-07", 8787, 4242, "N-0146"),   # uploaded 2026-10-09T16:33Z (re-uploaded "-1" 11 Oct, identical)
+    ("2026-10-08", 8845, 4275, "N-0147"),   # uploaded 2026-10-11T14:29Z
+    ("2026-10-09", 8914, 4315, "N-0148"),   # uploaded 2026-10-11T14:31Z
+    ("2026-10-10", 8978, 4336, "N-0149"),   # uploaded 2026-10-11T22:55Z; newest asset on insp.cd at the cutoff
+    # ("2026-10-11", ANCHOR): N-0150 does not exist at 2026-10-14 00:18 UTC (media API newest = N-0149);
+    # the Sunday is IMPUTED in configure() from the day-of-week profile (IMPUTE_* params) and
+    # appended to DAILY there.
 ]
 DAILY = {dt.date.fromisoformat(d): (c, m, s) for d, c, m, s in DAILY_ROWS}
 
@@ -124,33 +133,39 @@ WEEKLY_HIST = {
     dt.date(2026, 9, 13): (572, 284),
     dt.date(2026, 9, 20): (475, 222),
     dt.date(2026, 9, 27): (383, 192),
+    dt.date(2026, 10, 4): (487, 224),      # includes the derived 3 Oct day (N-0142 never published)
 }
 
-# Observed days INSIDE the +1 window (Mon 5 / Tue 6 Oct) if INSP had
-# published them by the forecast date: N-0144 / N-0145 do not exist on
-# insp.cd at 2026-10-07 (media API newest = N-0143).  (date, cases, deaths)
+# Observed days INSIDE the +1 window (Mon 12 / Tue 13 Oct): none — N-0150..N-0152
+# do not exist on insp.cd at the forecast date.  (date, cases, deaths)
 OBSERVED_IN_WINDOW = []
 
-# Day-of-week share of the week's reported count (Mon..Sun), measured over the
-# five fully observed weeks 36-40 from DAILY (unused this run: no day of the
-# +1 window is observed, OBSERVED_IN_WINDOW is empty).
-DOW_SHARE_CASES = [0.134, 0.123, 0.164, 0.148, 0.141, 0.165, 0.124]
-DOW_SHARE_DEATHS = [0.157, 0.128, 0.130, 0.139, 0.143, 0.159, 0.146]
+# Anchor imputation.  The anchor Sunday (11 Oct, N-0150) is unpublished, so the
+# anchor is the last observed cumulative (10 Oct, N-0149) plus an imputed
+# Sunday count = (observed Mon-Sat of week 41) x s_sun / (1 - s_sun) x
+# IMPUTE_SHADE, where s_sun is the Sunday share of the week's reported count
+# measured over the fully observed Sunday-ending weeks listed in
+# DOW_PROFILE_WEEKS (weeks 36-40; week 40's Saturday is the derived 3 Oct day).
+# The 2026-09-22 run imputed its Sunday the same way (55/31 against a realised
+# 61/33, shade 0.997); no shading is applied this run (IMPUTE_SHADE = 1.0).
+IMPUTE_ANCHOR = True
+IMPUTE_SHADE = 1.0
+DOW_PROFILE_WEEKS = [dt.date(2026, 9, 6), dt.date(2026, 9, 13), dt.date(2026, 9, 20),
+                     dt.date(2026, 9, 27), dt.date(2026, 10, 4)]
 
-# Provincial cumulative confirmed cases / deaths at 4 Oct (INSP N-0143 Tableau 1,
-# reproduced digit for digit by ECDC's live page of 6 Oct) and provincial
-# weekly-new cases for weeks 37..40 (INSP daily provincial tables; week 40
-# includes the derived 3 Oct day, whose provincial split is cum(N-0143) -
-# cum(N-0141) - 24h(N-0143) and reconciles at health-zone level).
-# Used for the border-relevance shares in Spillover.
-PROVINCE_CUM_4OCT = {               # INSP N-0143 Tableau 1 (cases, deaths)
-    "Ituri": (6450, 2968), "Nord-Kivu": (1729, 1005), "Haut-Uele": (359, 152),
-    "Tshopo": (50, 17), "Bas-Uele": (10, 4), "Sud-Kivu": (3, 1), "Sud-Ubangi": (2, 1),
+# Provincial cumulative confirmed cases / deaths at 10 Oct (INSP N-0149 Tableau 2)
+# and provincial weekly-new cases for weeks 38..41 (INSP daily provincial
+# tables; week 41 = the six observed days 5-10 Oct, Mon-Sat; the imputed Sunday
+# is not allocated — only the mix is used).  Used for the border-relevance
+# shares in Spillover.
+PROVINCE_CUM_10OCT = {              # INSP N-0149 Tableau 2 (cases, deaths)
+    "Ituri": (6639, 3074), "Nord-Kivu": (1883, 1075), "Haut-Uele": (379, 159),
+    "Tshopo": (59, 22), "Bas-Uele": (13, 4), "Sud-Kivu": (3, 1), "Sud-Ubangi": (2, 1),
 }
-PROVINCE_WEEKLY_CASES = {           # wk37, wk38, wk39, wk40 (Sunday-ending, full weeks)
-    "Ituri": [294, 288, 235, 268], "Nord-Kivu": [242, 144, 116, 188],
-    "Haut-Uele": [28, 30, 24, 24], "Tshopo": [6, 11, 4, 7], "Bas-Uele": [1, 2, 3, 0],
-    "Sud-Kivu": [0, 0, 0, 0], "Sud-Ubangi": [1, 0, 1, 0],
+PROVINCE_WEEKLY_CASES = {           # wk38, wk39, wk40, wk41(6 days) (Sunday-ending)
+    "Ituri": [288, 235, 268, 189], "Nord-Kivu": [144, 116, 188, 154],
+    "Haut-Uele": [30, 24, 24, 20], "Tshopo": [11, 4, 7, 9], "Bas-Uele": [2, 3, 0, 3],
+    "Sud-Kivu": [0, 0, 0, 0], "Sud-Ubangi": [0, 1, 0, 0],
 }
 # Which provinces' incidence fronts which neighbour (weights sum to the share of
 # national incidence deemed border-relevant; Ituri is split between the Uganda
@@ -863,10 +878,38 @@ def weekly_from_daily(end):
     return (DAILY[end][0] - DAILY[start][0], DAILY[end][1] - DAILY[start][1])
 
 
+def dow_profile():
+    """Mon..Sun share of the week's reported new cases / deaths over DOW_PROFILE_WEEKS."""
+    cs = np.zeros(7); ds = np.zeros(7)
+    for end in DOW_PROFILE_WEEKS:
+        for i in range(7):
+            day = end - dt.timedelta(days=6 - i)
+            prev = day - dt.timedelta(days=1)
+            cs[i] += DAILY[day][0] - DAILY[prev][0]
+            ds[i] += DAILY[day][1] - DAILY[prev][1]
+    return cs / cs.sum(), ds / ds.sum()
+
+
+def impute_anchor():
+    """Append the unpublished anchor Sunday to DAILY from the day-of-week profile."""
+    sc, sd = dow_profile()
+    sat = ANCHOR_DATE - dt.timedelta(days=1)
+    mon_prev = ANCHOR_DATE - dt.timedelta(days=7)        # previous Sunday
+    obs_c = DAILY[sat][0] - DAILY[mon_prev][0]           # Mon..Sat observed
+    obs_d = DAILY[sat][1] - DAILY[mon_prev][1]
+    sun_c = int(round(obs_c * sc[6] / (1 - sc[6]) * IMPUTE_SHADE))
+    sun_d = int(round(obs_d * sd[6] / (1 - sd[6]) * IMPUTE_SHADE))
+    DAILY[ANCHOR_DATE] = (DAILY[sat][0] + sun_c, DAILY[sat][1] + sun_d, "imputed")
+    return dict(dow_cases=list(np.round(sc, 3)), dow_deaths=list(np.round(sd, 3)),
+                obs_mon_sat=(obs_c, obs_d), sunday=(sun_c, sun_d))
+
+
 def configure():
     D = {}
+    if IMPUTE_ANCHOR and ANCHOR_DATE not in DAILY:
+        D["imputation"] = impute_anchor()
     weeks = dict(WEEKLY_HIST)
-    for end in (dt.date(2026, 10, 4),):
+    for end in (dt.date(2026, 10, 11),):
         weeks[end] = weekly_from_daily(end)
     D["weekly"] = weeks
     ends = sorted(weeks)
@@ -900,8 +943,9 @@ def configure():
         nobs = len(OBSERVED_IN_WINDOW)
         D["obs_in_window_cases"] = float(sum(r[1] for r in OBSERVED_IN_WINDOW))
         D["obs_in_window_deaths"] = float(sum(r[2] for r in OBSERVED_IN_WINDOW))
-        D["remaining_share_cases"] = float(sum(DOW_SHARE_CASES[nobs:]))
-        D["remaining_share_deaths"] = float(sum(DOW_SHARE_DEATHS[nobs:]))
+        sc, sd = dow_profile()
+        D["remaining_share_cases"] = float(sum(sc[nobs:]))
+        D["remaining_share_deaths"] = float(sum(sd[nobs:]))
     else:
         D["obs_in_window_cases"] = D["obs_in_window_deaths"] = None
         D["remaining_share_cases"] = D["remaining_share_deaths"] = 1.0
@@ -923,7 +967,7 @@ def main():
     a = ap.parse_args()
     rng = np.random.default_rng(SEED)
     D = configure()
-    print(f"anchor {ANCHOR_DATE}: {D['anchor_cases']} / {D['anchor_deaths']}")
+    print(f"anchor {ANCHOR_DATE}: {D['anchor_cases']} / {D['anchor_deaths']}  imputation: {D.get('imputation')}")
     print("weekly:", {k.isoformat(): v for k, v in D['weekly'].items()})
     print(f"level cases {D['level_cases']:.1f}, deaths {D['level_deaths']:.1f}; "
           f"obs slope {D['obs_slope_cases']:+.3f}/{D['obs_slope_deaths']:+.3f}; g0_mean {D['g0_mean']:+.3f}; "
