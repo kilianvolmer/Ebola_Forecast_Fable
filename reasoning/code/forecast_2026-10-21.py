@@ -110,10 +110,20 @@ DAILY_ROWS = [
     ("2026-10-07", 8787, 4242, "N-0146"),   # uploaded 2026-10-09T16:33Z (re-uploaded "-1" 11 Oct, identical)
     ("2026-10-08", 8845, 4275, "N-0147"),   # uploaded 2026-10-11T14:29Z
     ("2026-10-09", 8914, 4315, "N-0148"),   # uploaded 2026-10-11T14:31Z
-    ("2026-10-10", 8978, 4336, "N-0149"),   # uploaded 2026-10-11T22:55Z; newest asset on insp.cd at the cutoff
-    # ("2026-10-11", ANCHOR): N-0150 does not exist at 2026-10-14 00:18 UTC (media API newest = N-0149);
-    # the Sunday is IMPUTED in configure() from the day-of-week profile (IMPUTE_* params) and
-    # appended to DAILY there.
+    ("2026-10-10", 8978, 4336, "N-0149"),   # uploaded 2026-10-11T22:55Z
+    ("2026-10-11", 9066, 4381, "N-0150"),   # uploaded 2026-10-14T08:13Z; previous anchor (the MoH figure of
+                                            # 13 Oct, confirmed by the SitRep: 88 / 45).  The headline box and
+                                            # Tableau 1 print 9,065, the narrative and Tableau 2 9,066
+    ("2026-10-12", 9144, 4410, "N-0151"),   # uploaded 2026-10-14T08:16Z; 9,065 + 79 = 9,144, i.e. the series
+                                            # silently loses one case here (DATA_NOTE_MINUS_ONE)
+    ("2026-10-13", 9212, 4441, "N-0152"),   # uploaded 2026-10-15T16:38Z
+    ("2026-10-14", 9277, 4478, "N-0153"),   # uploaded 2026-10-16T06:50Z
+    ("2026-10-15", 9348, 4510, "N-0154"),   # uploaded 2026-10-17T10:53Z
+    ("2026-10-16", 9415, 4536, "N-0155"),   # uploaded 2026-10-18T08:21Z; Nord-Ubangi (Wapinda) = 8th province
+    ("2026-10-17", 9455, 4561, "N-0156"),   # uploaded 2026-10-19T08:58Z; 40 cases, lowest day since 21 Sep
+    ("2026-10-18", 9552, 4602, "N-0157"),   # uploaded 2026-10-19T20:11Z; ANCHOR (observed, no imputation);
+                                            # 97 cases (NK 48: Beni 18, Vuhovi 15), newest asset on insp.cd
+                                            # at the cutoff (N-0158 not uploaded at 2026-10-21 00:10 UTC)
 ]
 DAILY = {dt.date.fromisoformat(d): (c, m, s) for d, c, m, s in DAILY_ROWS}
 
@@ -134,47 +144,45 @@ WEEKLY_HIST = {
     dt.date(2026, 9, 20): (475, 222),
     dt.date(2026, 9, 27): (383, 192),
     dt.date(2026, 10, 4): (487, 224),      # includes the derived 3 Oct day (N-0142 never published)
+    dt.date(2026, 10, 11): (463, 233),     # N-0150 confirmed the Sunday 11 Oct = 88 / 45
 }
 
-# Observed days INSIDE the +1 window (Mon 12 / Tue 13 Oct): none — N-0150..N-0152
-# do not exist on insp.cd at the forecast date.  (date, cases, deaths)
+# Observed days INSIDE the +1 window (Mon 19 / Tue 20 Oct): none — N-0158 and
+# N-0159 do not exist on insp.cd at the forecast date.  (date, cases, deaths)
 OBSERVED_IN_WINDOW = []
 
-# Anchor imputation.  The anchor Sunday (11 Oct, N-0150) is unpublished, so the
-# anchor is the last observed cumulative (10 Oct, N-0149) plus an imputed
-# Sunday count = (observed Mon-Sat of week 41) x s_sun / (1 - s_sun) x
-# IMPUTE_SHADE, where s_sun is the Sunday share of the week's reported count
-# measured over the fully observed Sunday-ending weeks listed in
-# DOW_PROFILE_WEEKS (weeks 36-40; week 40's Saturday is the derived 3 Oct day).
-# The 2026-09-22 run imputed its Sunday the same way (55/31 against a realised
-# 61/33, shade 0.997); no shading is applied this run (IMPUTE_SHADE = 1.0).
-IMPUTE_ANCHOR = True
+# Anchor imputation machinery (kept for runs whose anchor Sunday is unpublished).
+# This run's anchor Sunday (18 Oct, N-0157) IS published, so IMPUTE_ANCHOR is
+# False and ANCHOR_OVERRIDE is None; the day-of-week profile is still used for
+# the partial-week share if OBSERVED_IN_WINDOW is non-empty.
+IMPUTE_ANCHOR = False
 IMPUTE_SHADE = 1.0
-# Anchor override.  The Ministry of Health released on Tuesday 13 Oct a cumulative
-# of 9,066 confirmed cases / 4,381 confirmed deaths with "88 new cases" in the
-# latest report (AP 13 Oct 13:24 EDT; Reuters FR 13 Oct 16:00, "l'institut a
-# recense a ce jour 9.066 cas"; Al Jazeera 13 Oct).  9,066 - 8,978 = 88 ties the
-# figure to the single report after N-0149, i.e. Sunday 11 Oct (N-0150, not yet
-# uploaded to insp.cd).  It is used as the anchor in preference to the imputed
-# Sunday (53 / 32), which is printed for comparison; set ANCHOR_OVERRIDE = None
-# to fall back to the imputation.
-ANCHOR_OVERRIDE = (9066, 4381, "MoH/INSP figure via AP, Reuters, Al Jazeera 13 Oct")
-DOW_PROFILE_WEEKS = [dt.date(2026, 9, 6), dt.date(2026, 9, 13), dt.date(2026, 9, 20),
-                     dt.date(2026, 9, 27), dt.date(2026, 10, 4)]
+ANCHOR_OVERRIDE = None
+# The cumulative series lost one case between N-0150 (9,066 in Tableau 2 / text,
+# 9,065 in the headline box) and N-0151 (9,144 = 9,065 + 79).  Week 42 is taken
+# on the CUMULATIVE basis (9,552 - 9,066 = 486; the stated 24-hour counts sum to
+# 487) because the forecasts are scored against the cumulative series.
+DATA_NOTE_MINUS_ONE = ("N-0150 box 9,065 vs Tableau 2 9,066; N-0151 carries 9,065 forward", -1)
+DOW_PROFILE_WEEKS = [dt.date(2026, 9, 13), dt.date(2026, 9, 20), dt.date(2026, 9, 27),
+                     dt.date(2026, 10, 4), dt.date(2026, 10, 11), dt.date(2026, 10, 18)]
 
-# Provincial cumulative confirmed cases / deaths at 10 Oct (INSP N-0149 Tableau 2)
-# and provincial weekly-new cases for weeks 38..41 (INSP daily provincial
-# tables; week 41 = the six observed days 5-10 Oct, Mon-Sat; the imputed Sunday
-# is not allocated — only the mix is used).  Used for the border-relevance
-# shares in Spillover.
-PROVINCE_CUM_10OCT = {              # INSP N-0149 Tableau 2 (cases, deaths)
-    "Ituri": (6639, 3074), "Nord-Kivu": (1883, 1075), "Haut-Uele": (379, 159),
-    "Tshopo": (59, 22), "Bas-Uele": (13, 4), "Sud-Kivu": (3, 1), "Sud-Ubangi": (2, 1),
+# Provincial cumulative confirmed cases / deaths at 18 Oct (INSP N-0157 Tableau 1)
+# and provincial weekly-new cases for the Sunday-ending weeks 39..42 (INSP daily
+# provincial tables, Tableau 1/2 of N-0129..N-0157; week 42 = 12-18 Oct, all
+# seven days observed).  Used for the border-relevance shares in Spillover.
+PROVINCE_CUM_18OCT = {              # INSP N-0157 Tableau 1 (cases, deaths)
+    "Ituri": (6960, 3217), "Nord-Kivu": (2084, 1176), "Haut-Uele": (415, 177),
+    "Tshopo": (73, 25), "Bas-Uele": (13, 4), "Sud-Kivu": (3, 1), "Sud-Ubangi": (2, 1),
+    "Nord-Ubangi": (2, 1),          # ZS Wapinda, first cases 16 Oct (N-0155)
 }
-PROVINCE_WEEKLY_CASES = {           # wk38, wk39, wk40, wk41(6 days) (Sunday-ending)
-    "Ituri": [288, 235, 268, 189], "Nord-Kivu": [144, 116, 188, 154],
-    "Haut-Uele": [30, 24, 24, 20], "Tshopo": [11, 4, 7, 9], "Bas-Uele": [2, 3, 0, 3],
-    "Sud-Kivu": [0, 0, 0, 0], "Sud-Ubangi": [0, 1, 0, 0],
+PROVINCE_WEEKLY_CASES = {           # wk39, wk40, wk41, wk42 (Sunday-ending); wk42 daily:
+    "Ituri": [235, 268, 245, 266],      # 40, 41, 31, 41, 44, 27, 42
+    "Nord-Kivu": [116, 188, 182, 173],  # 27, 25, 28, 22, 14, 9, 48
+    "Haut-Uele": [24, 24, 24, 32],      # 8, 2, 5, 1, 7, 2, 7
+    "Tshopo": [4, 7, 9, 14],            # 4, 0, 1, 7, 0, 2, 0
+    "Bas-Uele": [3, 0, 3, 0],
+    "Sud-Kivu": [0, 0, 0, 0], "Sud-Ubangi": [1, 0, 0, 0],
+    "Nord-Ubangi": [0, 0, 0, 2],        # 16 Oct
 }
 # Which provinces' incidence fronts which neighbour (weights sum to the share of
 # national incidence deemed border-relevant; Ituri is split between the Uganda
@@ -183,9 +191,10 @@ PROVINCE_WEEKLY_CASES = {           # wk38, wk39, wk40, wk41(6 days) (Sunday-end
 BORDER_PROVINCES = {
     "Uganda":                   {"Ituri": 0.60, "Nord-Kivu": 0.80, "Haut-Uele": 0.15},
     "South Sudan":              {"Ituri": 0.10, "Haut-Uele": 0.70, "Bas-Uele": 0.20},
-    "Central African Republic": {"Bas-Uele": 0.60, "Haut-Uele": 0.10, "Sud-Ubangi": 0.50, "Tshopo": 0.05},
+    "Central African Republic": {"Bas-Uele": 0.60, "Haut-Uele": 0.10, "Sud-Ubangi": 0.50, "Tshopo": 0.05,
+                                 "Nord-Ubangi": 0.70},
     "Rwanda":                   {"Nord-Kivu": 0.35, "Sud-Kivu": 0.50},
-    "Republic of the Congo":    {"Sud-Ubangi": 0.50, "Tshopo": 0.10},
+    "Republic of the Congo":    {"Sud-Ubangi": 0.50, "Tshopo": 0.10, "Nord-Ubangi": 0.10},
     "Burundi":                  {"Sud-Kivu": 0.50, "Nord-Kivu": 0.05},
     "Tanzania":                 {"Sud-Kivu": 0.20, "Nord-Kivu": 0.05, "Ituri": 0.02},
     "Zambia":                   {"Ituri": 0.02, "Nord-Kivu": 0.03, "Tshopo": 0.05},
@@ -956,7 +965,7 @@ def configure():
             D["imputation"]["replaced_by"] = ANCHOR_OVERRIDE
             DAILY[ANCHOR_DATE] = (ANCHOR_OVERRIDE[0], ANCHOR_OVERRIDE[1], ANCHOR_OVERRIDE[2])
     weeks = dict(WEEKLY_HIST)
-    for end in (dt.date(2026, 10, 11),):
+    for end in (dt.date(2026, 10, 18),):
         weeks[end] = weekly_from_daily(end)
     D["weekly"] = weeks
     ends = sorted(weeks)
