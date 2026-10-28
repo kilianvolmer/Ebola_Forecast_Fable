@@ -17,7 +17,7 @@ run from data and named parameters. Nothing in the CSVs is typed in by hand.
 - **Run** from the repository root:
 
   ```sh
-  python3 reasoning/code/forecast_<forecast_date>.py --check   # e.g. forecast_2026-10-14.py
+  python3 reasoning/code/forecast_<forecast_date>.py --check   # e.g. forecast_2026-10-28.py
   ```
 
   writes `forecasts/all/{numbers,turning_points,spread,underreporting,future_underreporting}/<forecast_date>_full.csv`
