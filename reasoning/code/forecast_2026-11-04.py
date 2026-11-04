@@ -61,12 +61,10 @@ N_PATHS = 40000
 # =============================================================================
 # Daily cumulative confirmed cases / deaths, INSP SitReps (report-date basis),
 # keyed on the PDF's own "Date de rapportage".  Sources: INSP SitReps
-# N-0108..N-0164 (URLs in the reasoning file).  7 Sep-24 Oct values are also
-# carried identically by the epiforecasts BVDOutbreakSize observations file
-# (release v3.1.0, data cut SitRep 163 / 24 Oct, published 27 Oct); 19, 21,
-# 24, 25 Oct by the INRB-UMIE BDBV2026-Data national series (build 27 Oct);
-# 20 Oct by WHO DON 622 (9,704 / 4,687); 25 Oct by ECDC (27 Oct 16:30) and
-# US CDC (27 Oct), both 10,060 / 4,887.
+# N-0108..N-0171 (URLs in the reasoning file).  Cross-checks for 26 Oct-1 Nov
+# are listed in the reasoning file (ECDC 28 Oct and 30 Oct: 10,141 / 4,928
+# and 10,274 / 4,992; AP 31 Oct: 10,351 / 5,026; US CDC 3 Nov: 10,532 / 5,126
+# at 1 Nov).
 DAILY_ROWS = [
     # date,        cum cases, cum deaths, SitRep
     ("2026-08-30", 6100, 2950, "N-0108"),
@@ -128,10 +126,24 @@ DAILY_ROWS = [
     ("2026-10-22", 9816, 4757, "N-0161"),   # uploaded 2026-10-24T10:55Z; 51 / 30; positivity 9.4 %
     ("2026-10-23", 9876, 4803, "N-0162"),   # uploaded 2026-10-25T10:11Z (file named ..._163_23_10_2026); 60 / 46
     ("2026-10-24", 9964, 4841, "N-0163"),   # uploaded 2026-10-26T06:34Z; 88 (It 44, NK 39, HU 5) / 38
-    ("2026-10-25", 10060, 4887, "N-0164"),  # uploaded 2026-10-27T08:09Z; ANCHOR (observed, no imputation);
-                                            # 96 (NK 58: Beni 35, It 32, Tshopo 6) / 46 (40 community);
-                                            # newest asset on insp.cd at the cutoff (N-0165/166 not uploaded
-                                            # at 2026-10-28 00:40 UTC)
+    ("2026-10-25", 10060, 4887, "N-0164"),  # uploaded 2026-10-27T08:09Z; anchor of run 10-28 (restated
+                                            # unchanged by N-0165's arithmetic: 10,060 + 81 = 10,141)
+    ("2026-10-26", 10141, 4928, "N-0165"),  # uploaded 2026-10-28T07:09Z; 81 (It 36, NK 36, HU 6, Tshopo 3) / 41 (28 community)
+    ("2026-10-27", 10193, 4960, "N-0166"),  # uploaded 2026-10-28T21:06Z; 52 (It 31, NK 16, HU 2, Tshopo 3) / 32; positivity 11.0 %
+    ("2026-10-28", 10274, 4992, "N-0167"),  # uploaded 2026-10-30T07:01Z; stated 78 (It 40, NK 30, HU 6, Tshopo 2) but the
+                                            # cumulative rises 81: Yakoma (Nord-Ubangi) enters Tableau 2 with 3 cases
+                                            # while the text says "aucune nouvelle zone" (DATA_NOTE_YAKOMA)
+    ("2026-10-29", 10351, 5026, "N-0168"),  # uploaded 2026-10-30T19:19Z; 77 (NK 45, It 28, HU 3, Tshopo 1) / 34
+    ("2026-10-30", 10414, 5058, "N-0169"),  # uploaded 2026-10-31T23:27Z; 63 (It 34, NK 25, HU 4) / 32.  The PDF prints
+                                            # 5,372 deaths: an Ituri "harmonisation" (+333 Ituri deaths, 3,436 -> 3,769)
+                                            # that N-0170 silently reverts; 5,058 = 5,026 + 32 is the value on the
+                                            # series the anchor sits on (DATA_NOTE_ITURI_HARMONISATION)
+    ("2026-10-31", 10467, 5103, "N-0170"),  # uploaded 2026-11-02T05:19Z; 53 (It 32, NK 18, HU 3) / 45 = 5,058 + 45 (the
+                                            # harmonisation reverted: Ituri 3,483 = 3,436 + 19 + 28)
+    ("2026-11-01", 10532, 5126, "N-0171"),  # uploaded 2026-11-03T09:41Z; ANCHOR (observed, no imputation);
+                                            # 65 (NK 39: Mutwanga 11, Beni 17; It 19; HU 7) / 23 (20 community);
+                                            # newest asset on insp.cd at the cutoff (N-0172/173 not uploaded
+                                            # at 2026-11-04 00:06 UTC)
 ]
 DAILY = {dt.date.fromisoformat(d): (c, m, s) for d, c, m, s in DAILY_ROWS}
 
@@ -155,58 +167,74 @@ WEEKLY_HIST = {
     dt.date(2026, 10, 4): (487, 224),      # includes the derived 3 Oct day (N-0142 never published)
     dt.date(2026, 10, 11): (463, 233),
     dt.date(2026, 10, 18): (486, 221),     # cumulative basis (stated 24-h counts sum to 487)
+    dt.date(2026, 10, 25): (508, 285),     # cumulative basis (stated 518 / 286; -10 / -1 Beni revision in N-0160)
 }
-WEEKS_FROM_DAILY = [dt.date(2026, 10, 25)]  # week 43 = 10,060 - 9,552 = 508 / 4,887 - 4,602 = 285
+WEEKS_FROM_DAILY = [dt.date(2026, 11, 1)]   # week 44 = 10,532 - 10,060 = 472 / 5,126 - 4,887 = 239
+                                            # (stated 24-h counts sum to 469 / 239; +3 silent Yakoma)
 
-# Observed days INSIDE the +1 window (Mon 26 / Tue 27 Oct): none — N-0165 and
-# N-0166 do not exist on insp.cd at the forecast date.  (date, cases, deaths)
+# Observed days INSIDE the +1 window (Mon 2 / Tue 3 Nov): none — N-0172 and
+# N-0173 do not exist on insp.cd at the forecast date.  (date, cases, deaths)
 OBSERVED_IN_WINDOW = []
 
 # Anchor imputation machinery (kept for runs whose anchor Sunday is unpublished).
-# This run's anchor Sunday (25 Oct, N-0164) IS published, so IMPUTE_ANCHOR is
+# This run's anchor Sunday (1 Nov, N-0171) IS published, so IMPUTE_ANCHOR is
 # False and ANCHOR_OVERRIDE is None; the day-of-week profile is still used for
 # the partial-week share if OBSERVED_IN_WINDOW is non-empty.
 IMPUTE_ANCHOR = False
 IMPUTE_SHADE = 1.0
 ANCHOR_OVERRIDE = None
-# Silent revision inside week 43: N-0160 (21 Oct) states 71 cases / 41 deaths
-# in 24 h but the cumulative rises 61 / 40 (Beni 553 -> 552 with 9 stated new
-# cases; Beni deaths 365 -> 372 with 8 stated).  Week 43 is taken on the
-# CUMULATIVE basis (508 / 285; the stated counts sum to 518 / 286) because the
-# forecasts are scored against the cumulative series.  No reconciliation
-# language appears in any of N-0158..N-0164.
-DATA_NOTE_BENI_REVISION = ("N-0160: Beni cumulative -10 cases / -1 death against stated counts", -10, -1)
-DOW_PROFILE_WEEKS = [dt.date(2026, 9, 20), dt.date(2026, 9, 27), dt.date(2026, 10, 4),
-                     dt.date(2026, 10, 11), dt.date(2026, 10, 18), dt.date(2026, 10, 25)]
+# Revisions inside week 44.  (i) N-0167 (28 Oct) states 78 new cases but the
+# cumulative rises 81: Yakoma (Nord-Ubangi, Ubangi-river border with CAR)
+# enters Tableau 2 with 3 cases / 0 deaths while the text says "aucune
+# nouvelle zone de sante n'a ete touchee" (67 zones from 66).  Week 44 is
+# taken on the CUMULATIVE basis (472 / 239; stated 469 / 239) because the
+# forecasts are scored against the cumulative series.
+DATA_NOTE_YAKOMA = ("N-0167: Yakoma +3 cases silently added to Tableau 2", +3, 0)
+# (ii) N-0169 (30 Oct) prints 5,372 deaths: "Un travail sur l'harmonisation
+# des donnees a ete realise, en date du 29 octobre 2026 ... le nombre total
+# de deces passe de 3436 a 3750 ce qui ramene le total general des deces a
+# 5 372" (Tableau 1 prints Ituri 3,769; the 493 "A ventiler" CTE deaths are
+# allocated to zones and a net +333 Ituri deaths added; national CFR 48.6 %
+# -> 51.6 %; cases unchanged).  N-0170 (31 Oct) silently reverts to the old
+# series (Ituri 3,483 = 3,436 + 19 + 28; national 5,103 = 5,026 + 32 + 45)
+# and N-0170/N-0171 keep the harmonisation footnote without its numbers.
+# Africa CDC (2 Nov, via AFP/Euronews), Bloomberg (1 Nov) and Al Jazeera
+# (3 Nov) carry the harmonised 5,372 / "more than 5,300".  The anchor
+# (5,126) is on the UN-harmonised series; re-application is a live revision
+# risk carried by P["DEATH_REVISION_*"] in the Numbers simulation.
+DATA_NOTE_ITURI_HARMONISATION = ("N-0169: Ituri deaths 3,436 -> 3,769 (+333 incl. 19 stated), reverted in N-0170",
+                                 +314, 5372)
+DOW_PROFILE_WEEKS = [dt.date(2026, 9, 27), dt.date(2026, 10, 4), dt.date(2026, 10, 11),
+                     dt.date(2026, 10, 18), dt.date(2026, 10, 25), dt.date(2026, 11, 1)]
 
-# Provincial cumulative confirmed cases / deaths at 25 Oct (INSP N-0164 Tableau 1)
-# and provincial weekly-new cases for the Sunday-ending weeks 40..43 (INSP daily
-# provincial tables, Tableau 1/2 of N-0136..N-0164; week 43 = 19-25 Oct, all
+# Provincial cumulative confirmed cases / deaths at 1 Nov (INSP N-0171 Tableau 1)
+# and provincial weekly-new cases for the Sunday-ending weeks 41..44 (INSP daily
+# provincial tables, Tableau 1/2 of N-0143..N-0171; week 44 = 26 Oct-1 Nov, all
 # seven days observed, cumulative basis).  Used for the border-relevance shares
 # in Spillover.
-PROVINCE_CUM_25OCT = {              # INSP N-0164 Tableau 1 (cases, deaths)
-    "Ituri": (7211, 3370), "Nord-Kivu": (2309, 1293), "Haut-Uele": (436, 190),
-    "Tshopo": (83, 27), "Bas-Uele": (13, 4), "Sud-Kivu": (3, 1), "Sud-Ubangi": (2, 1),
-    "Nord-Ubangi": (3, 1),          # ZS Wapinda; third case 19 Oct (N-0158)
+PROVINCE_CUM_1NOV = {               # INSP N-0171 Tableau 1 (cases, deaths), un-harmonised death series
+    "Ituri": (7431, 3492), "Nord-Kivu": (2518, 1395), "Haut-Uele": (467, 205),
+    "Tshopo": (92, 27), "Bas-Uele": (13, 4), "Sud-Kivu": (3, 1), "Sud-Ubangi": (2, 1),
+    "Nord-Ubangi": (6, 1),          # Wapinda 3 + Yakoma 3 (28 Oct, silent)
 }
-PROVINCE_WEEKLY_CASES = {           # wk40, wk41, wk42, wk43 (Sunday-ending); wk43 daily (stated):
-    "Ituri": [268, 245, 266, 251],      # 43, 37, 40, 27, 28, 44, 32
-    "Nord-Kivu": [188, 182, 173, 225],  # 33, 29, 27, 20, 29, 39, 58 (stated 235; -10 Beni revision)
-    "Haut-Uele": [24, 24, 32, 21],      # 6, 0, 4, 4, 2, 5, 0
-    "Tshopo": [7, 9, 14, 10],           # 2, 1, 0, 0, 1, 0, 6
-    "Bas-Uele": [0, 3, 0, 0],
+PROVINCE_WEEKLY_CASES = {           # wk41, wk42, wk43, wk44 (Sunday-ending); wk44 daily (stated):
+    "Ituri": [245, 266, 251, 220],      # 36, 31, 40, 28, 34, 32, 19
+    "Nord-Kivu": [182, 173, 225, 209],  # 36, 16, 30, 45, 25, 18, 39
+    "Haut-Uele": [24, 32, 21, 31],      # 6, 2, 6, 3, 4, 3, 7
+    "Tshopo": [9, 14, 10, 9],           # 3, 3, 2, 1, 0, 0, 0
+    "Bas-Uele": [3, 0, 0, 0],
     "Sud-Kivu": [0, 0, 0, 0], "Sud-Ubangi": [0, 0, 0, 0],
-    "Nord-Ubangi": [0, 0, 2, 1],        # 16 Oct x2, 19 Oct x1
+    "Nord-Ubangi": [0, 2, 1, 3],        # Yakoma 3 on 28 Oct (silent); stated 0 all week
 }
 # Health zones adjoining a neighbour's border ("border belt"): weekly-new
-# confirmed cases in wk42 and wk43 (INSP Tableau 2 deltas, cumulative basis).
+# confirmed cases in wk43 and wk44 (INSP Tableau 2 deltas, cumulative basis).
 # Used for SPILL_PROXIMITY (Spillover): the belt's share of national incidence
-# is what changed this week, not the provincial mix.
+# is what changed, not the provincial mix.
 BORDER_BELT_WEEKLY = {
-    "Uganda": {"Mutwanga": (1, 20), "Aru": (1, 13), "Mahagi": (0, 1), "Ariwara": (0, 0),
-               "Tchomia": (0, 9)},                         # Kasindi/Mpondwe; West Nile; Lake Albert
-    "South Sudan": {"Aru": (1, 13), "Dungu": (0, 0), "Watsa": (0, 0)},
-    "Central African Republic": {"Wapinda": (2, 1), "Dakwa": (0, 0), "Yakoma": (0, 0),
+    "Uganda": {"Mutwanga": (20, 22), "Aru": (13, 0), "Mahagi": (1, 0), "Ariwara": (0, 0),
+               "Tchomia": (9, 1)},                         # Kasindi/Mpondwe; West Nile; Lake Albert
+    "South Sudan": {"Aru": (13, 0), "Dungu": (0, 0), "Watsa": (0, 0)},
+    "Central African Republic": {"Wapinda": (1, 0), "Dakwa": (0, 0), "Yakoma": (0, 3),
                                  "Bosobolo": (0, 0)},
 }
 # Which provinces' incidence fronts which neighbour (weights sum to the share of
@@ -232,49 +260,57 @@ BORDER_PROVINCES = {
 P = dict(
     # ---- Numbers: weekly log-growth random walk with mean reversion ----------
     # Current weekly level (reported cases/week): weighted blend of the last two
-    # weeks (most recent first).  Week 43 (508 on the cumulative basis; 518 by
-    # the stated 24-hour counts, all seven days observed in INSP N-0158..N-0164)
-    # and week 42 (486).  Week 43 closes with an 88 / 96 Saturday-Sunday pair
-    # (Nord-Kivu 58 on the Sunday, positivity 30.7 %, Beni 35 of which 20
-    # community deaths) after a flat 51-71 Tuesday-Friday, so the week's count
-    # is read through a blend rather than taken alone: 0.7/0.3 -> 501 cases,
-    # 266 deaths.  The last three weeks' mean is 486; the Mon-Fri run-rate of
-    # week 43 (65/day = 455/week) sits below the blend, the weekend pair
-    # (92/day) far above it.
+    # weeks (most recent first).  Week 44 (472 on the cumulative basis; 469 by
+    # the stated 24-hour counts, all seven days observed in INSP N-0165..N-0171)
+    # and week 43 (508).  Week 44's days are flat (81, 52, 78, 77, 63, 53, 65;
+    # no weekend batch this time) but the week closes with Nord-Kivu data
+    # incomplete (PEC completeness 71 % on 31 Oct and 79 % on 1 Nov with
+    # Butembo, Beni and Musienene missing; 86 of 99 uninvestigated suspects in
+    # Nord-Kivu on 30 Oct; Nord-Kivu alerts halved on the Sunday; Kasenyi CTE
+    # and Bafwasende not reporting), so the week's count is read through a
+    # blend rather than taken alone: 0.7/0.3 -> 483 cases, 253 deaths.  The
+    # last three weeks' mean is 489; the last-four-day run-rate (64.5/day =
+    # 452/week) sits below the blend.
     LEVEL_WEIGHTS=(0.7, 0.3),
     # Prior on the current weekly log-growth rate g0: centred on a shrunk
     # estimate of the recent trend with sd G0_SD.  The trend is the ordinary
     # least-squares slope of log(weekly cases) over the last TREND_WEEKS weeks.
-    # TREND_WEEKS is 6 this run, i.e. the whole plateau since the series left
-    # the 570-590 level (475, 383, 487, 463, 486, 508 -> +0.029/week).  The rule
-    # (unchanged): the window is the current regime, never shorter than the
-    # regime's lowest point plus its rebound.  Shorter windows now all read
-    # upward (five-week +0.056, three-week +0.046, two-week end-point +0.046)
-    # because the last three weeks rose 463 -> 486 -> 508 (+4.5 % each); WHO
-    # AFRO SitRep 23's 21-day comparison flipped from -18.4 % to +10.4 % and
-    # reads "a modest upward trend".  SHRINK_TREND 0.5: the no-change null has
-    # beaten seven of thirteen directional calls in this series.  G0_SD 0.13:
-    # the sd of the weekly log step over weeks 31-43 is 0.13.
-    TREND_WEEKS=6,
+    # TREND_WEEKS is 7 this run, i.e. the whole plateau since the series left
+    # the 570-590 level (475, 383, 487, 463, 486, 508, 472 -> +0.019/week).
+    # The rule (unchanged): the window is the current regime, never shorter
+    # than the regime's lowest point plus its rebound.  The three-week rise
+    # (463 -> 486 -> 508) ended with -7 % in week 44 (the incident manager:
+    # "la baisse, sur un plan general, du nombre de cas et de deces", 2 Nov),
+    # while the published model on data to 30 Oct has Rt 1.13 (90 % 0.84-1.59)
+    # and "6 of 8 provinces more likely than not growing" (its case stream has
+    # run high at every release, bias +0.39, and its 25 Oct forecast for the
+    # week to 1 Nov was 564 against 472 realised).  SHRINK_TREND 0.5: the
+    # no-change null has beaten eight of fourteen directional calls in this
+    # series.  G0_SD 0.13: the sd of the weekly log step over weeks 31-44 is
+    # 0.13.
+    TREND_WEEKS=7,
     SHRINK_TREND=0.5,
     G0_SD=0.13,
     # Weekly innovation sd of the growth rate (random walk) and mean reversion
     # of g toward G_LONGRUN with coefficient PHI per week.  G_LONGRUN stays 0:
-    # the published model (release v3.1.0, 27 Oct, data cut advanced to
-    # SitRep 163 / 24 Oct) has Rt median 1.04 (30 % 0.91-1.04, 90 % 0.72-1.27),
-    # growth -0.007 to +0.003 per day (30 %), Ituri P(R>1) 36 %, Nord-Kivu
-    # 47 %, Tshopo 61 %, Nord-Ubangi 74 %; its Rt projected to 30 Oct is 0.99;
-    # WHO DON 622 reads "sustained, high-level transmission continues"; UKHSA
-    # "high and fluctuating".  Neither direction earns the long run.
+    # the published model (results build 3 Nov, data cut SitRep 169 / 30 Oct)
+    # has Rt 30 % 1.05-1.19, 90 % 0.84-1.51 (about 1.13), growth 0.004-0.013
+    # per day (30 %; 90 % -0.012 to +0.032), Ituri P(R>1) 55 %, Nord-Kivu 77 %,
+    # Beni 79 %, Mutwanga 78 %, Oicha 76 %, Mandima 25 %; against that the
+    # reported series fell 508 -> 472, Ituri (Mandima 96 -> 58, Aru 13 -> 0,
+    # Bunia, Rwampara) is easing while Nord-Kivu (Beni 99, Mutwanga 22, Oicha
+    # 19) holds, and the model's case stream is biased high (+0.39) with its
+    # one-week-ahead for the week to 1 Nov at 564 vs 472 realised.  Neither
+    # direction earns the long run; the drift enters through g0 only.
     G_INNOV_SD=0.10,
     PHI=0.70,
     G_LONGRUN=0.0,
     # Negative-binomial overdispersion of weekly counts around the path mean
-    # (size parameter).  Daily counts ranged 51-96 in week 43 and 40-97 in
-    # week 42; the weekly log steps of the last four weeks are +0.24, -0.05,
-    # +0.05, +0.04 (CV ~0.11 at 500/week with size 80).  Deaths: the weekly
-    # log steps are +0.15, +0.04, -0.05, +0.25 and the week-43 death/case
-    # ratio (0.57) is the highest since week 33 -> size 60 -> 50.
+    # (size parameter).  Daily counts ranged 52-81 in week 44 and 51-96 in
+    # week 43; the weekly log steps of the last four weeks are -0.05, +0.05,
+    # +0.04, -0.07 (CV ~0.11 at 480/week with size 80).  Deaths: the weekly
+    # log steps are +0.04, -0.05, +0.25, -0.18 and the death/case ratio swung
+    # 0.46 -> 0.57 -> 0.49 -> size 50 kept.
     NB_SIZE_CASES=80.0,
     NB_SIZE_DEATHS=50.0,
     # Reporting-shock mixture: each week, with prob P_SHOCK the reported count
@@ -282,18 +318,25 @@ P = dict(
     # data-validation suppressions: 22 Jul WHO batch, 22 Aug incomplete day,
     # 26 Sep Mandima dump, 3 Oct unpublished day (102), the 40 / 97 pair of
     # 17-18 Oct, the -1 seam of 12 Oct, the -10 Beni revision of 21 Oct, the
-    # 88 / 96 pair of 24-25 Oct with 27 post-mortem confirmations in Nord-Kivu
-    # on the Sunday).  Held at 0.15: the +1/+2 windows carry named one-off
-    # events on both sides — the Nord-Kivu health unions' strike notice
-    # (expires ~29 Oct, Beni-Butembo-Lubero; no governor reply found), the
-    # Nia-Nia "greve seche" (surveillance suspended since 23 Oct), the
-    # Rwampara / Kasenyi ultimata (renewed 24 Oct), Bafwasende not transmitting
-    # after the killing of a nurse (24-25 Oct), Ituri alert/contact data absent
-    # from N-0164, 72 partners still barred, on the suppressing side; the
-    # Nord-Kivu provincial ledger running 114 cases / 131 deaths above the
-    # national table (2,423 / 1,424 vs 2,309 / 1,293 at 25 Oct), Mangina/Beni
-    # community-death catch-up (WHO team access from ~8 Oct; Beni CTE at 200 %
-    # of design), the Biakato laboratory, on the raising side.
+    # 88 / 96 pair of 24-25 Oct, the +3 silent Yakoma entry of 28 Oct and the
+    # 30-31 Oct death harmonisation/reversion).  Held at 0.15: the +1/+2
+    # windows carry named one-off events on both sides — on the suppressing
+    # side the Nord-Kivu PEC data incompleteness at the anchor (71-79 %, Beni /
+    # Butembo / Musienene missing), the Tchomia-Kasenyi CTE strike (from 30
+    # Oct; not reporting 30 Oct-1 Nov), the Nia-Nia "greve seche" (since 23
+    # Oct, no resolution), the Bas-Uele province-wide nurses' strike (1 Nov),
+    # Tshopo staff strike, Bafwasende's suspended response (CTE burned 31 Oct;
+    # no transmission since 24 Oct), the Kisangani laboratory buffer shortage
+    # with two RadiOne modules down (29 Oct-1 Nov), Beni needing extraction /
+    # PCR kits, Ituri contact data copied from 30 Oct; on the raising side the
+    # Nord-Kivu provincial ledger running above the national table (2,423 /
+    # 1,424 vs 2,309 / 1,293 at 25 Oct; no later provincial bulletin found),
+    # Beni's two CTEs at ~80 patients for ~60 beds with pupils among them,
+    # Mandima's own ledger (328 deaths at 27 Oct vs INSP 201 at 21 Oct), the
+    # Bankoko (Bunia) funeral cluster (26 community deaths in three weeks,
+    # unconfirmed), and a Nord-Kivu catch-up of the data missing at the
+    # anchor.  Symmetric by design.  The DEATH-SPECIFIC revision risk (the
+    # Ituri harmonisation) is carried separately by DEATH_REVISION_* below.
     P_SHOCK=0.15,
     SHOCK_SD=0.22,
     # ---- Deaths: reported deaths = lagged cases x death-to-case ratio --------
@@ -303,16 +346,38 @@ P = dict(
     DCR_MEAN=None,               # filled from data (recent 4-week mean)
     DCR_SD_LOGIT=0.15,           # between-week sd of the ratio (logit scale); weekly
                                  # ratios ran 0.46-0.57 over the last four weeks
-                                 # (0.12 -> 0.15 after week 43's 0.57)
-    DCR_DRIFT_PER_WEEK=0.0,      # no drift: Nord-Kivu (CFR 56 %) rising to 44 % of
-                                 # new cases and the community-death share back up
-                                 # to 64 % (87 % on 25 Oct) push the ratio up; the
-                                 # four-week mean (0.51) already carries week 43;
-                                 # the published model's delay-corrected confirmed
-                                 # CFR is 47.0 %, so the week-43 ratio is read as
-                                 # partly a community-death catch-up (35.5 % of the
-                                 # week's cases were confirmed post mortem, 28 % in
-                                 # week 42) that reverts toward the mean
+                                 # (0.494, 0.462, 0.570, 0.493)
+    DCR_DRIFT_PER_WEEK=0.0,      # no drift: week 44's ratio (0.49) reverted from
+                                 # week 43's 0.57 as the previous run assumed;
+                                 # Nord-Kivu (CFR 55 %) at 44 % of new cases and the
+                                 # community-death share at 65 % (155 of 239; 33 %
+                                 # of the week's cases confirmed post mortem) hold
+                                 # the ratio near 0.5; the published model's
+                                 # delay-corrected confirmed CFR is 49.3 % on the
+                                 # harmonised series (naive 48.7 % un-harmonised)
+    # ---- Deaths: Ituri harmonisation revision risk --------------------------
+    # INSP N-0169 (30 Oct) applied a +314 net Ituri death "harmonisation"
+    # (3,436 -> 3,769 incl. 19 stated; national 5,372) and N-0170 (31 Oct)
+    # silently reverted it; N-0170 and N-0171 keep the footnote ("Un exercice
+    # d'harmonisation des donnees non ventilees a ete realise le 29 octobre
+    # 2026 ... Cet exercice a entraine des ajustements des donnees rapportees
+    # dans la province") without its numbers.  ECDC (3 Nov): "the 31 October
+    # situation report added 314 deaths to the cumulative totals ... not
+    # reflected in the subsequent reports".  Africa CDC (AFP, 3 Nov: 5,376 =
+    # 5,372 DRC + 2 + 2), Bloomberg (1 Nov) and Al Jazeera (3 Nov) carry the
+    # harmonised toll; the epiforecasts build of 3 Nov fitted it.  The 493
+    # "A ventiler" CTE deaths have sat unallocated for weeks and the exercise
+    # covered "97 % des ZS", so re-application is intended; against it, the
+    # reversal came within a day, N-0169's text (3,750) and table (3,769)
+    # disagree, and two reports have since stayed on the old series.  The
+    # forecasts are scored on the INSP cumulative series, so a re-application
+    # is a +314 step in reported deaths in the week it lands.  Cumulative
+    # probability that it lands by the end of +1..+4 (hazard declining: the
+    # longer it stays reverted, the likelier it is being re-done or dropped):
+    DEATH_REVISION_P_CUM=(0.20, 0.32, 0.40, 0.45),
+    DEATH_REVISION_SIZE=314.0,   # ECDC's figure; N-0169 Tableau 1 implies 3,769 - 3,436 - 19 = 314
+    DEATH_REVISION_SIZE_SD_LOG=0.10,  # headline text (3,750) vs table (3,769); a re-done
+                                      # exercise could move by a few tens
     # ---- Turning points -------------------------------------------------------
     # Regime classification thresholds on log(new_+k / current level).
     TP_PLATEAU_BAND=0.15,        # |log ratio| <= band  -> "near-zero net change".
@@ -325,12 +390,11 @@ P = dict(
                                  # 'plateau' event rather than continued_trend) only
                                  # if it left +-30 % of the current level, i.e. two
                                  # noise sds (week 40's own step was +0.24)
-    TP_CURRENT_REGIME="plateau", # 475 -> 383 -> 487 -> 463 -> 486 -> 508: three
-                                 # consecutive +4.5 % steps are a drift of a third
-                                 # of one noise sd each; the six-week slope is
-                                 # +0.029/week (doubling time ~24 weeks); the series
-                                 # has sat in 383-640 for thirteen weeks; Rt
-                                 # straddles 1 in the published model (0.72-1.27).
+    TP_CURRENT_REGIME="plateau", # 475 -> 383 -> 487 -> 463 -> 486 -> 508 -> 472:
+                                 # seven weeks inside 383-508, the last step -7 %
+                                 # after three +4.5 % steps; the seven-week slope is
+                                 # +0.019/week (doubling time ~36 weeks); Rt
+                                 # straddles 1 in the published model (0.84-1.51).
                                  # A drift this size inside the band is the
                                  # plateau regime, not a growth regime.
     TP_TREND_TOL=0.35,           # (used only in the 'decline'/'growth' branches)
@@ -341,7 +405,9 @@ P = dict(
     # BASE_HAZARD_PER_CASE: posterior mean of export events per DRC case, Gamma
     # prior from Kivu 2018-20 (2 export events / 3,470 cases) updated with the
     # export events observed in this outbreak since Uganda's last import
-    # (16 Jul): 1.9 weighted events over ~7,760 cases --
+    # (16 Jul): 1.9 weighted events over ~8,230 cases (no new export event
+    # 26 Oct-4 Nov: ECDC 3 Nov and US CDC 3 Nov list the same five countries;
+    # Kenya's last case 19/20 Oct, Nigeria's two Yola suspects negative) --
     #   (1) the Kenyan resident of DRC, Beni -> Kampala (2 Oct) -> Nairobi
     #       (3 Oct), confirmed in Kenya 6 Oct, index of a nine-case Kenyan
     #       cluster whose last case was reported 20 Oct (weight 1.0);
@@ -362,48 +428,50 @@ P = dict(
     SPILL_PRIOR_EVENTS=2.0,
     SPILL_PRIOR_CASES=3470.0,
     SPILL_OBS_EVENTS=1.9,        # Kenya 1.0 + Nigeria 0.5 + Kasindi -> Uganda 0.4
-    SPILL_OBS_CASES=7760.0,      # DRC confirmed cases 17 Jul - 25 Oct (~2,300 -> 10,060)
+    SPILL_OBS_CASES=8230.0,      # DRC confirmed cases 17 Jul - 1 Nov (~2,300 -> 10,532)
     # Destination share of an export event: P(the exported case is confirmed
     # in country i | an export event occurs).  Shares sum to 1 over the nine
     # neighbours plus "other" (Kenya, Nigeria, overseas medevacs...), so that
     # the base rate is the rate of export events to ANY destination, as it is
-    # measured.  Uganda 0.50 -> 0.55 and "other" 0.15 -> 0.11: the two October
-    # air exports now look like one linked cluster (one mutation apart, both
-    # through Entebbe on 3 Oct) rather than two independent ones, and both
-    # realised exposures (Kampala transit; the Nigerian case's Uganda stay)
-    # point at Uganda as the staging country.  CAR 0.07 -> 0.08: the second
-    # confirmed Nord-Ubangi patient escaped isolation at HGR Wapinda (24 Oct,
-    # still at large 26 Oct), suspects at Bosobolo and Yakoma (both Ubangi
-    # river-border zones facing CAR), no CTE or isolation space in the
-    # province, alert data "ND".  South Sudan 0.09 (Aru / Ania near the
-    # tri-border; Watsa suspects uninvestigated; SIMEX done, readiness 72.5 %,
-    # 23 of 23 alerts negative).  Rwanda 0.065 -> 0.06 (Kayna 0/330 contacts
-    # seen but no case; Goma, Alimbongo, Sud-Kivu silent).  Others trimmed
-    # pro rata.
+    # measured.  Uganda 0.55 (unchanged): still the only neighbour with
+    # realised precedent and the staging country of both October air exports;
+    # Mutwanga 22 this week (11 on 1 Nov alone; Kasindi's Lubiriha + La
+    # Frontiere health areas at 29 confirmed / 16 deaths on 30 Oct with two
+    # positive patients escaped and lost to follow-up), but Aru 13 -> 0 and
+    # Tchomia 9 -> 1, the Uganda border "reste fermee aux Congolais" (30 Oct),
+    # a joint Kasindi-Bwera coordination centre with Ugandan specialists on
+    # site, and a fourth Uganda-run treatment unit opening at Bulongo.  CAR
+    # 0.08 -> 0.09: Yakoma (Ubangi river, facing CAR) became the second
+    # Nord-Ubangi zone with 3 confirmed cases (28 Oct, silently); the Wapinda
+    # escapee is still at large; the province has no CTE; CAR's own
+    # statement (30 Oct): "Aucun cas n'a ete signale", border "> 1 500 km et
+    # poreuse".  South Sudan 0.09 (Morobo: two samples pending at 27 Oct, no
+    # result found; > 5,000 crossings via Nabanga Jul-mid-Oct; 81 alerts all
+    # negative or discarded; readiness 72.5 %).  "other" 0.11 -> 0.10.
     SPILL_DEST_SHARE={
-        "Uganda": 0.55, "South Sudan": 0.09, "Central African Republic": 0.08,
+        "Uganda": 0.55, "South Sudan": 0.09, "Central African Republic": 0.09,
         "Rwanda": 0.06, "Republic of the Congo": 0.04, "Burundi": 0.03,
         "Tanzania": 0.02, "Zambia": 0.01, "Angola": 0.01,
-        "other": 0.11,
+        "other": 0.10,
     },
     # Border-belt proximity multiplier on the hazard (1.0 = the base rate's
     # implicit border exposure).  The hazard is proportional to NATIONAL
     # weekly cases; this factor carries what changed inside the national
     # count: the share of incidence in zones that touch the neighbour's border
-    # (BORDER_BELT_WEEKLY).  Uganda: Mutwanga 1 -> 20 in a week (Kasindi town,
-    # at the Mpondwe crossing, 20 confirmed / 12 deaths on 26 Oct vs 5 on
-    # 12 Oct; "La Frontiere" health area 9 / 6; a confirmed body in a shared
-    # taxi intercepted at PoC Kasindi; no CTE until Bulongo is built), Aru
-    # 1 -> 13 (Ania reference centre closed after ~15 cases incl. ~10 health
-    # workers; West Nile / Arua-Koboko border), Tchomia 0 -> 9 (Lake Albert):
-    # the belt went from 0.4 % to 8.5 % of national incidence.  Uganda's
-    # 25 Oct measures (non-essential travel barred, 21-day self-paid
-    # quarantine, transit ban) cut flow but raise the detection of what
-    # crosses; net the multiplier is 1.3, not the belt's own ratio.  CAR 1.3:
-    # a confirmed patient at large in Wapinda and suspects in two river-border
-    # zones.  South Sudan 1.1 (Aru/Ania).  All others 1.0.
+    # (BORDER_BELT_WEEKLY).  Uganda: the belt fell from 8.5 % of national
+    # incidence in week 43 to 4.9 % in week 44 (Mutwanga 20 -> 22 but Aru
+    # 13 -> 0, Tchomia 9 -> 1, Mahagi 1 -> 0), yet the Kasindi front is the
+    # most direct exposure of the outbreak: 29 confirmed in the two border
+    # health areas, two positives escaped and lost to follow-up (30 Oct), no
+    # CTE in the commune (Bulongo opening), 11 Mutwanga cases on the anchor
+    # day.  Uganda's measures (border closed to Congolese; joint
+    # Kasindi-Bwera coordination; Ugandan specialists at Kasindi) cut flow
+    # but raise detection of what crosses; net 1.3 kept.  CAR 1.3 -> 1.4: a
+    # second river-border zone (Yakoma) now confirmed, the Wapinda escapee at
+    # large.  South Sudan 1.1 -> 1.0: Aru went silent (0 cases; +1 CTE
+    # death).  All others 1.0.
     SPILL_PROXIMITY={
-        "Uganda": 1.3, "Central African Republic": 1.3, "South Sudan": 1.1,
+        "Uganda": 1.3, "Central African Republic": 1.4, "South Sudan": 1.0,
     },
     # P(local transmission observed by +k | importation observed by +j), with a
     # one-week detection/generation lag: an importation in week j can yield a
@@ -440,13 +508,26 @@ P = dict(
     #     cases or deaths; import component 0.05 -> 0.02, local component
     #     0.06 -> 0.02 (an unsafe burial ~10 Oct would have produced
     #     detectable secondary cases by now).
+    # This run: (b) 0.04 -> 0.02 (a further week with no Ugandan case; "Uganda
+    # remains Ebola-free", 25 Oct; the West Nile relatives' 21-day windows
+    # from early October are closing; Uganda has published no contact count
+    # for her); (c) the 12 Oct Kasindi escapee 0.02/0.02 -> 0.01/0.01 (three
+    # more weeks of Ugandan silence); (d) NEW: two confirmed patients escaped
+    # from care in Kasindi's border health areas and are "lost to follow-up"
+    # (Radio Moto, 30 Oct, Mutwanga MCZ) — at the Mpondwe crossing, with the
+    # border closed to Congolese but porous (the Kenyan index crossed
+    # illegally): P(either is confirmed in Uganda) 0.03, timing front-loaded
+    # (0.40, 0.75, 0.95, 1.00); P(a Uganda-confirmed secondary case from
+    # them) 0.02.
     UG_EXPOSURES=[
         # chain-type exposures carry their probability in the LOCAL slot only:
         # a Uganda-confirmed secondary case enters imported_case through the
         # local term below, so an import-slot entry would double count it
-        ("Nigeria case / possible Ugandan acquisition", 0.0, (1.0, 1.0, 1.0, 1.0), 0.04, (0.35, 0.65, 0.85, 1.00)),
-        ("Kasindi escapee import", 0.02, (0.50, 0.80, 1.00, 1.00), 0.0, (1.0, 1.0, 1.0, 1.0)),
-        ("Kasindi escapee local", 0.02, (0.50, 0.80, 1.00, 1.00), 0.02, (0.50, 0.80, 1.00, 1.00)),
+        ("Nigeria case / possible Ugandan acquisition", 0.0, (1.0, 1.0, 1.0, 1.0), 0.02, (0.35, 0.65, 0.85, 1.00)),
+        ("Kasindi 12-Oct escapee import", 0.01, (0.50, 0.80, 1.00, 1.00), 0.0, (1.0, 1.0, 1.0, 1.0)),
+        ("Kasindi 12-Oct escapee local", 0.01, (0.50, 0.80, 1.00, 1.00), 0.01, (0.50, 0.80, 1.00, 1.00)),
+        ("Kasindi 30-Oct two escapees import", 0.03, (0.40, 0.75, 0.95, 1.00), 0.0, (1.0, 1.0, 1.0, 1.0)),
+        ("Kasindi 30-Oct two escapees local", 0.02, (0.40, 0.75, 0.95, 1.00), 0.02, (0.25, 0.60, 0.85, 1.00)),
     ],
     # ---- Underreporting -------------------------------------------------------
     # Signals are (median reporting rate, logit sd) pairs, combined by
@@ -454,58 +535,64 @@ P = dict(
     # reflect shared blind spots.
     UR_SIGNALS_CASES=[
         # epiforecasts joint model, confirmed-pipeline ascertainment
-        # p_drc_national 30 % 0.530-0.628, 60 % 0.469-0.705, 90 % 0.381-0.841
-        # (release v3.1.0, 27 Oct, data cut 24 Oct); cumulative infections
-        # 14,202-29,642 (90 %), "1.4-3.0x the 9,876 confirmed"
+        # p_drc_national 30 % 0.522-0.634, 60 % 0.466-0.699, 90 % 0.39-0.826
+        # (results build 3 Nov, data cut SitRep 169 / 30 Oct); cumulative
+        # infections 15,648-31,895 (90 %), 30 % 20,566-24,264
         ("epiforecasts p_drc", 0.58, 0.50),
         # epiforecasts onset-triangle "median modelled onset ascertainment"
-        # 90 % 0.27-0.557 (same release)
-        ("epiforecasts onset-triangle ascertainment", 0.40, 0.55),
+        # 30 % 0.36-0.425, 90 % 0.266-0.546 (same build); 0.40 -> 0.39
+        ("epiforecasts onset-triangle ascertainment", 0.39, 0.55),
         # MoH officials, 13 Oct (AP): confirmed cases "only about a third of
         # all cases"; no newer statement (AP 27 Oct repeats the Africa CDC
         # "80 % outside monitored contacts" line instead)
         ("MoH 'confirmed = one third of all cases'", 0.35, 0.60),
-        # Chain visibility: AP / Africa CDC (27 Oct) "about 80 % of new cases
-        # come from outside monitored contacts" (benchmark >= 95 %; was
-        # "> 70 %" on 6-11 Oct); national contact follow-up 77.8 % (19 Oct) ->
-        # 89.1 % (22 Oct, with the Nord-Kivu denominator cut by 8,000 in a day)
-        # -> 81.6 % (25 Oct, Ituri not transmitting); Kayna 0 of 330 and
-        # Manguredjipa 0 of 71 (24 Oct); Bunia 26 % (18 Oct); 184 of week
-        # 43's 518 stated cases (35.5 %) were confirmed post mortem (28 % in
-        # week 42).  0.38 -> 0.36.
+        # Chain visibility: AP / Africa CDC (31 Oct) "about 80 % of new cases
+        # are coming from outside the chain of monitored contacts" (benchmark
+        # >= 95 %); national contact follow-up 84.0-87.2 % in week 44 (84.0 %
+        # on 1 Nov with Ituri's figures copied from 30 Oct; Nord-Kivu 79.0 %,
+        # Beni 64.7 %, Kayna 0 of 141, Bunia 78.7 %, Tshopo 66.6 %); 155 of
+        # week 44's 469 stated cases (33 %) were confirmed post mortem (35.5 %
+        # in week 43).  Unchanged at 0.36.
         ("chain visibility (known-contact share)", 0.36, 0.60),
         # Alert cascade: INSP SE41 table: 61.2 % of validated alerts tested
         # (3,301 / 5,394, 28 Sep - 18 Oct; MMWR had 72 % for Jul-Aug) x share
-        # of true cases that raise an alert at all (~0.75); WHO AFRO SitRep
-        # 23: 48 % of investigated suspects isolated within 24 h; 107
-        # validated suspects not investigated on 25 Oct (100 in Nord-Kivu),
-        # 626 unverified Nord-Kivu alerts on 23 Oct; Nord-Kivu bulletin 22
-        # Oct: 188 suspects (51 dead), 124 sampled; Nia-Nia surveillance
-        # suspended by strike from 23 Oct; Bafwasende not transmitting.
-        # 0.55 -> 0.50.
-        ("alert cascade", 0.50, 0.50),
-        # CFR coherence: observed confirmed CFR 48.6 %, delay-corrected 47.0 %
-        # (43.4-51.0), structural 52.2 % (40.7-63.3) in the model vs the HCW
-        # cohort 28 % and historical BDBV 30-50 %; given death reporting ~0.8,
-        # a true CFR of 35-45 % implies rr_c ~0.6-0.75.  0.62 -> 0.60 (week 43's
-        # 0.57 death/case ratio widens the gap between observed and plausible
-        # true CFR).
+        # of true cases that raise an alert at all (~0.75); week 44: 99
+        # validated suspects not investigated on 30 Oct (86 in Nord-Kivu), 266
+        # alerts unverified on 27 Oct, Nord-Kivu alerts 2,129 -> 1,111 in two
+        # days to the Sunday; Nia-Nia surveillance still suspended;
+        # Bafwasende's response "suspendue depuis le 24 octobre" with chains
+        # forming (intra-action review, 2 Nov); Bas-Uele province-wide
+        # nurses' strike (EDS 0); Kasenyi CTE strike; Tshopo "la plupart des
+        # corps ne sont pas ecouvillonnes"; Kisangani lab buffer shortage.
+        # 0.50 -> 0.48.
+        ("alert cascade", 0.48, 0.50),
+        # CFR coherence: observed confirmed CFR 48.7 % (51.6 % if the Ituri
+        # harmonisation re-enters), delay-corrected 49.3 % (45.1-54.2) on the
+        # harmonised series, structural 51.1 % (39.8-63.2) in the model vs the
+        # HCW cohort 28 % (Uganda-run units report CFR 15-18 %) and historical
+        # BDBV 30-50 %; given death reporting ~0.8, a true CFR of 35-45 %
+        # implies rr_c ~0.6-0.75.  Unchanged at 0.60.
         ("CFR coherence", 0.60, 0.50),
     ],
     UR_SIGNALS_DEATHS=[
-        # epiforecasts death_ascertainment 90 % 0.792-0.953 (v3.1.0)
+        # epiforecasts death_ascertainment 30 % 0.877-0.915, 90 % 0.797-0.952
+        # (build 3 Nov, fitted on the harmonised 5,372); 0.89 kept (the
+        # harmonisation, if real, raises reported deaths ~6 % and the model's
+        # ascertainment with it — but it is pending, not never-reported)
         ("epiforecasts death_ascertainment", 0.89, 0.45),
-        # Community-death channel: 64 % of week 43's confirmed deaths were
-        # community deaths (184 of 286; 87 % on 25 Oct); DON 622: 307 of 482
-        # (64 %) since 8 Oct; AP (27 Oct): "at least half of recorded deaths
-        # occurred among people never admitted"; Ituri EDS completion 59-74 %,
-        # 17-29 % of bodies at alerted deaths not swabbed, 21-23 failed EDS /
-        # day; Nord-Kivu 44-57 EDS carried over daily for lack of consent;
-        # the Nord-Kivu provincial ledger (1,424 deaths at 25 Oct) runs 10 %
-        # above the INSP table (1,293); an unswabbed or un-alerted community
+        # Community-death channel: 65 % of week 44's confirmed deaths were
+        # community deaths (155 of 239; 87 % on 1 Nov); DON 622: 307 of 482
+        # (64 %) 6-20 Oct; Ituri EDS completion 54.8-72.5 %, 11-16 swab
+        # failures / day; Nord-Kivu 37-48 EDS postponed daily (48 on 31 Oct,
+        # 38 in Beni); Tshopo "la plupart des corps ne sont pas ecouvillonnes";
+        # Bas-Uele EDS 0 (strike); the Nord-Kivu provincial ledger (1,424 at
+        # 25 Oct) runs 10 % above the INSP table; Mandima's own ledger 328
+        # deaths (27 Oct) vs INSP ~230; Bankoko (Bunia) 26 unconfirmed
+        # community deaths in three weeks; community deaths "signales" in
+        # Bunia after the Elikiya closure; an unswabbed or un-alerted community
         # death is never counted (DRC reports zero probable deaths).
-        # 0.70 -> 0.68.
-        ("community-death capture", 0.68, 0.50),
+        # 0.68 -> 0.66.
+        ("community-death capture", 0.66, 0.50),
         # CFR coherence: rr_d = rr_c x observed CFR / true CFR with rr_c ~0.5
         # and true CFR 35-45 %
         ("CFR coherence", 0.68, 0.60),
@@ -514,24 +601,31 @@ P = dict(
     # ---- Late reporting -------------------------------------------------------
     # Onset -> confirmed-report delay for eventually-reported cases: gamma with
     # uncertain mean (lognormal) and shape; plus a slow "backlog" component.
-    # Mean 7.0 d (shape 2.2; was 7.3), mixed with the 9 % backlog component
-    # below, gives an overall share of eventual reports arriving within 7 days
-    # of onset of ~0.55, matching the published model's 0.516-0.582 (v3.1.0,
-    # data cut 24 Oct; was 0.526-0.542) and its report-to-receipt 4.0-6.3 d;
-    # Biakato (Mandima) and the 26-lab network shorten the fast path.  The
-    # backlog share rises 0.08 -> 0.09: the -10 Beni revision, the Nord-Kivu
-    # provincial ledger 114 cases above the national table, Bafwasende not
-    # transmitting, Ituri's alert/contact sections absent from N-0164, the
-    # Nia-Nia strike (confirmations deferred, not lost), 3 confirmed patients
-    # fled care in Bafwasende, the escaped Wapinda patient.
+    # Mean 7.0 d (shape 2.2), mixed with the 10 % backlog component below,
+    # gives an overall share of eventual reports arriving within 7 days of
+    # onset of ~0.55, matching the published model's 0.517-0.585 (30 %
+    # 0.543-0.559; build 3 Nov, data cut 30 Oct) and its report-to-receipt
+    # 3.6-6.0 d (30 % 4.6-5.1).  The backlog share rises 0.09 -> 0.10: the
+    # Nord-Kivu PEC completeness of 71-79 % at the anchor with Beni, Butembo
+    # and Musienene missing, the Kasenyi CTE not reporting (strike), the
+    # Nia-Nia strike (confirmations deferred, not lost), Bafwasende's
+    # suspended response and two confirmed escapees, the Kisangani laboratory
+    # buffer shortage with two RadiOne modules down and Beni short of
+    # extraction / PCR kits, the +3 silent Yakoma entry, the Nord-Kivu
+    # provincial ledger above the national table.
     LR_CASE_DELAY_MEAN=7.0, LR_CASE_DELAY_MEAN_SD_LOG=0.15, LR_CASE_DELAY_SHAPE=2.2,
-    LR_CASE_BACKLOG_P=0.09, LR_CASE_BACKLOG_P_SD_LOG=0.5, LR_CASE_BACKLOG_MEAN=21.0,
+    LR_CASE_BACKLOG_P=0.10, LR_CASE_BACKLOG_P_SD_LOG=0.5, LR_CASE_BACKLOG_MEAN=21.0,
     # Death -> confirmed-death report delay: in-care deaths next day, community
-    # deaths by post-mortem swab in 1-4 d; the visible queue grew (Nord-Kivu
-    # 44-57 carried-over EDS every day of week 43, Ituri 21-23 failures/day,
-    # 17-29 % of bodies not swabbed) -> backlog p 0.07 -> 0.08
+    # deaths by post-mortem swab in 1-4 d; the visible queue persists
+    # (Nord-Kivu 37-48 EDS postponed daily, Ituri 11-16 swab failures/day,
+    # Tshopo and Bas-Uele barely swabbing) and the Ituri harmonisation showed
+    # that CTE deaths of confirmed patients can sit for weeks "en cours de
+    # ventilation" before entering a zone's (and, for the +314, the national)
+    # table -> backlog p 0.08 -> 0.10, backlog mean 18 -> 21 d.  (The
+    # harmonisation's +314 are deaths of earlier cohorts; for the week-44
+    # cohort the same channel is the backlog component.)
     LR_DEATH_DELAY_MEAN=3.3, LR_DEATH_DELAY_MEAN_SD_LOG=0.20, LR_DEATH_DELAY_SHAPE=1.6,
-    LR_DEATH_BACKLOG_P=0.08, LR_DEATH_BACKLOG_P_SD_LOG=0.5, LR_DEATH_BACKLOG_MEAN=18.0,
+    LR_DEATH_BACKLOG_P=0.10, LR_DEATH_BACKLOG_P_SD_LOG=0.5, LR_DEATH_BACKLOG_MEAN=21.0,
     LR_PUBLICATION_LAG_DAYS=0,   # sitrep publication lag is NOT counted: counts
                                  # are keyed on the reporting date
 )
@@ -636,9 +730,27 @@ def simulate_numbers(rng, D):
         new_d[:, 0] = obs_d + nb_draw(rng, mu_d[:, 0] * rem_share_d,
                                       P["NB_SIZE_DEATHS"] * rem_share_d)
 
+    # Ituri death-harmonisation revision: on each path the +DEATH_REVISION_SIZE
+    # step re-enters the INSP cumulative series in at most one horizon week
+    # (cumulative probability DEATH_REVISION_P_CUM by the end of +k), landing
+    # in that week's reported new deaths.  Cases are untouched (N-0169 left
+    # the Ituri case total unchanged).
+    u = rng.random(n)
+    pcum = np.array(P["DEATH_REVISION_P_CUM"])
+    rev_week = np.full(n, -1)
+    for k in range(3, -1, -1):
+        rev_week = np.where(u < pcum[k], k, rev_week)
+    rev_size = P["DEATH_REVISION_SIZE"] * np.exp(rng.normal(0.0, P["DEATH_REVISION_SIZE_SD_LOG"], n))
+    rev_add = np.zeros((n, 4))
+    for k in range(4):
+        rev_add[:, k] = np.where(rev_week == k, np.rint(rev_size), 0.0)
+    new_d_organic = new_d.copy()
+    new_d = new_d + rev_add
+
     cum_c = D["anchor_cases"] + np.cumsum(new_c, axis=1)
     cum_d = D["anchor_deaths"] + np.cumsum(new_d, axis=1)
-    return dict(new_c=new_c, new_d=new_d, cum_c=cum_c, cum_d=cum_d, g=g, lam=lam)
+    return dict(new_c=new_c, new_d=new_d, cum_c=cum_c, cum_d=cum_d, g=g, lam=lam,
+                new_d_organic=new_d_organic, rev_week=rev_week)
 
 
 def emit_numbers(S, D):
@@ -1115,7 +1227,7 @@ def configure():
                                                  / (x2 * x2).sum()), 4)
     D["log_step_sd"] = float(np.std(np.diff(np.log(wc[1:]))))   # weeks 31.. (wk30 -> wk31 excluded: wk30 is the
                                                                  # corrected WHO-batch week)
-    # border-belt share of national incidence, wk42 -> wk43 (reasoning file)
+    # border-belt share of national incidence, wk43 -> wk44 (reasoning file)
     D["belt_share"] = {nb: (sum(v[0] for v in z.values()) / wc[-2], sum(v[1] for v in z.values()) / wc[-1])
                        for nb, z in BORDER_BELT_WEEKLY.items()}
     D["g0_mean"] = P["SHRINK_TREND"] * slope_c
@@ -1153,6 +1265,11 @@ def configure():
     return D
 
 
+# +1 weekly-new cases: realised vs forecast median, runs 07-28 .. 10-28 (wk31..wk44)
+TRACK_RECORD = [(540, 770), (579, 535), (640, 530), (563, 729), (516, 610), (586, 498), (572, 594),
+                (475, 597), (383, 455), (487, 354), (463, 452), (486, 470), (508, 480), (472, 504)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -1166,17 +1283,23 @@ def main():
           f"DCR_MEAN {P['DCR_MEAN']:.3f} (recent {D['dcr_recent']})")
     print("border shares:", {k: round(v, 3) for k, v in D["border_share"].items()})
     print("OLS slopes by window:", D["slopes_by_window"], " log-step sd:", round(D["log_step_sd"], 3))
-    print("border-belt share of national incidence wk42 -> wk43:",
+    print("border-belt share of national incidence wk43 -> wk44:",
           {k: (round(a, 4), round(b, 4)) for k, (a, b) in D["belt_share"].items()})
 
+    lr_ = np.log([r / f for r, f in TRACK_RECORD])
+    print(f"track record +1 cases, {len(TRACK_RECORD)} runs: geometric-mean realised/forecast "
+          f"{math.exp(lr_.mean()):.3f}, log-sd {lr_.std():.3f}")
     S = simulate_numbers(rng, D)
+    print(f"death revision landed on {np.mean(S['rev_week'] >= 0):.3f} of paths "
+          f"(by +1..+4: {[round(float(np.mean(S['rev_week'] <= k) - np.mean(S['rev_week'] < 0)), 3) for k in range(4)]})")
     # trend for the classifier = median weekly log-growth of the simulated paths
     D["trend_g_cases"] = float(np.median(S["g"]))
     D["trend_g_deaths"] = float(np.median(S["g"]))
     print(f"median path growth g = {D['trend_g_cases']:+.3f}/week; regime = {P['TP_CURRENT_REGIME']}")
     for k in range(4):
         print(f"  +{k+1} new cases q05/50/95:", np.round(np.quantile(S['new_c'][:, k], [.05, .5, .95])),
-              " deaths:", np.round(np.quantile(S['new_d'][:, k], [.05, .5, .95])))
+              " deaths:", np.round(np.quantile(S['new_d'][:, k], [.05, .5, .95])),
+              " deaths excl. revision:", np.round(np.quantile(S['new_d_organic'][:, k], [.05, .5, .95])))
 
     paths = {}
     paths["numbers"], _ = emit_numbers(S, D)
