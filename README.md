@@ -9,8 +9,8 @@ spillover, present-state underreporting, and recent-week late reporting.
 - **Forecasts:** `forecasts/all/<category>/<forecast_date>_full.csv`
 - **Methods, evidence and limitations:** [`forecasts/all/METHODS.md`](forecasts/all/METHODS.md)
 - **From 2026-09-30:** one simulation script per run under `reasoning/code/` and the methods document at
-  `reasoning/<forecast_date>_all-forecast-full.md` (19-quantile CSV layout); latest run **2026-12-09**
-  (`python3 reasoning/code/forecast_2026-12-09.py --check`)
+  `reasoning/<forecast_date>_all-forecast-full.md` (19-quantile CSV layout); latest run **2026-12-16**
+  (`python3 reasoning/code/forecast_2026-12-16.py --check`)
 - **Generators (runs to 2026-09-22):** `scripts/build_forecasts.py`, with each run's inputs and provenance in
   `scripts/runs/run_<YYYY_MM_DD>.py`
 - **Validator:** `scripts/validate_forecasts.py` — checks every structural and coherence
